@@ -86,7 +86,7 @@ command -v instabox >/dev/null 2>&1 || die "no se encuentra el CLI 'instabox' en
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 [ -f docker-compose.prod.yml ] || die "no se encuentra docker-compose.prod.yml en $REPO_ROOT"
-[ -d .git ] || die "$REPO_ROOT no es un repositorio git (instabox push solo sube ficheros versionados)"
+[ -e .git ] || die "$REPO_ROOT no es un repositorio git (instabox push solo sube ficheros versionados)"
 
 REMOTE_DIR="${REMOTE_DIR:-/data/home/copa-urb}"
 WEB_PORT="${WEB_PORT:-8080}"
