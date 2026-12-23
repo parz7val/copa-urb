@@ -6,21 +6,23 @@
 # los secretos). El .env es la unica fuente de configuracion: compose lo usa
 # tanto para interpolar este fichero como para inyectarlo en los contenedores.
 #
-# Puertos en el host (dentro de la Tailnet):
-#   web       8080  -> PWA (nginx)      <- TAILNET_BIND_HOST (IP de tailscale0)
-#   api       8081  -> API Go            <- TAILNET_BIND_HOST
+# Puertos en el host (siempre en el loopback):
+#   web       8080  -> PWA (nginx)      <- lo publica el Caddy de la VM
+#   api       8081  -> API Go            <- idem
 #   postgres  5434  -> solo depuracion; NO publicar
 #   redis     6380  -> solo depuracion; NO publicar
 #
-# TAILNET_BIND_HOST es la IP de la interfaz tailscale0 de la VM (por ejemplo
-# 100.86.53.58). El web y la API se ligan SOLO a esa IP: los alcanza el Caddy
-# del PC, que hace de proxy desde la Tailnet, y NO internet. Nunca 0.0.0.0
-# (ADR-006). Si se deja vacio, se ligan a 127.0.0.1 y solo los ve el propio
-# host (util para depurar en la VM, inservible desde fuera).
+# El web y la API se anclan a 127.0.0.1: NO se exponen ni a la red local ni a
+# internet. La entrada a la app la hace el proxy de la VM (Caddy), que escucha
+# en la IP de tailscale0 (por ejemplo 100.86.53.58:8080) y reenvia al web; el
+# Caddy del PC hace lo propio desde el otro lado de la Tailnet. La cadena es:
 #
-# Postgres y redis se anclan a 127.0.0.1: siguen siendo accesibles desde el
-# host (psql, redis-cli, curl) pero NO se exponen ni a la red local ni a la
-# Tailnet. Dentro de Docker los servicios se hablan por la red interna
+#   navegador -> Caddy del PC (:80, 100.102.29.63) -> Caddy de la VM
+#             (100.86.53.58:8080) -> web (:8080) -> api (por la red interna)
+#
+# Nada se liga a 0.0.0.0 (ADR-006). Postgres y redis tambien en 127.0.0.1:
+# siguen siendo accesibles desde el host (psql, redis-cli, curl) pero NO se
+# exponen. Dentro de Docker los servicios se hablan por la red interna
 # (copaurb_net) y por nombre de servicio (postgres:5432, redis:6379,
 # api:8080), que es como los usa el nginx y la API; el puerto del host no hace
 # falta para eso.
@@ -154,12 +156,10 @@ services:
     <<: *backend
     restart: unless-stopped
     ports:
-      # Solo en la IP de la Tailnet (TAILNET_BIND_HOST): la API es alcanzable
-      # desde el Caddy del PC y desde los dispositivos de la Tailnet, nunca
-      # desde internet. Con TAILNET_BIND_HOST vacio se liga a 127.0.0.1.
-      # El nginx del contenedor web y el navegador (si comparten origen)
-      # llegan a la API por la red interna (api:8080), no por este puerto.
-      - "${TAILNET_BIND_HOST:-127.0.0.1}:${API_PORT:-8081}:8080"
+      # Solo desde el loopback del host: la API la alcanza el proxy de la VM
+      # (que la expone en la Tailnet) y, dentro de Docker, el nginx del web y
+      # la API se hablan por la red interna (api:8080), no por este puerto.
+      - "127.0.0.1:${API_PORT:-8081}:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -186,10 +186,9 @@ services:
     image: copaurb-web:latest
     restart: unless-stopped
     ports:
-      # El web se liga a la IP de la Tailnet (TAILNET_BIND_HOST), no a
-      # 0.0.0.0: lo alcanza el Caddy del PC, que hace de proxy, y NO internet
-      # (ADR-006). Con TAILNET_BIND_HOST vacio se liga a 127.0.0.1.
-      - "${TAILNET_BIND_HOST:-127.0.0.1}:${WEB_PORT:-8080}:80"
+      # Solo desde el loopback del host: el proxy de la VM (Caddy) reenvia al
+      # web desde la IP de tailscale0. Nunca 0.0.0.0 (ADR-006).
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
     depends_on:
       api:
         condition: service_healthy

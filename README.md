@@ -607,9 +607,10 @@ El stack completo (Postgres, Redis, API y PWA) se levanta con un solo
 falta instalar Go ni Node en la maquina de destino: las imagenes se
 construyen dentro de Docker.
 
-El despliegue **no se expone a internet**: el web y la API se ligan a la IP de
-`tailscale0` de la VM y el acceso es por la Tailnet, a traves del Caddy del PC
-(ADR-006). El detalle esta en [`docs/DESPLIEGUE-TAILNET.md`](docs/DESPLIEGUE-TAILNET.md).
+El despliegue **no se expone a internet**: el web y la API se anclan a
+`127.0.0.1` en la VM y el acceso es por la Tailnet, a traves del proxy de la VM
+(Caddy) y del Caddy del PC (ADR-006). El detalle esta en
+[`docs/DESPLIEGUE-TAILNET.md`](docs/DESPLIEGUE-TAILNET.md).
 
 ### 8.1 Ficheros
 
@@ -639,10 +640,9 @@ Puertos en el host: **8080** web, **8081** API, **5434** Postgres, **6380**
 Redis (los dos ultimos solo para depurar). Se pueden cambiar con `WEB_PORT`,
 `API_PORT`, `POSTGRES_PORT` y `REDIS_PORT` en el `.env`.
 
-Donde se ligan el web y la API lo decide `TAILNET_BIND_HOST`: la IP de
-`tailscale0` de la VM (en produccion, `100.86.53.58`). En local se deja
-vacio y se ligan a `127.0.0.1`. Postgres y Redis estan siempre en
-`127.0.0.1`. Nunca se usa `0.0.0.0` (ADR-006).
+El web y la API se anclan a `127.0.0.1`, igual que Postgres y Redis: nada
+del stack escucha en `0.0.0.0` (ADR-006). En la VM, el proxy (Caddy) publica
+el web en la IP de `tailscale0` y de ahi se llega desde la Tailnet.
 
 Orden de arranque: `postgres` y `redis` (healthy) → `migrate` (aplica las
 migraciones y, si `SEED_DEMO_DATA=true`, siembra el torneo de ejemplo) → `api`
@@ -665,15 +665,16 @@ del `--build-arg`.
 ### 8.3 En un box de Instabox (solo Tailnet)
 
 ```bash
-TAILNET_BIND_HOST=100.86.53.58 BOX=mi-box ./scripts/deploy-instabox.sh
+BOX=mi-box ./scripts/deploy-instabox.sh
 ```
 
 El script (idempotente, se puede repetir) hace lo siguiente:
 
 1. `instabox push` del repositorio al box (solo ficheros versionados por git).
-2. Fija `TAILNET_BIND_HOST` (la IP de `tailscale0` de la VM) y resuelve las URLs
-   de la Tailnet. **No publica ningun puerto**: si quedara una URL publica de
-   un despliegue anterior, la cierra con `instabox port unpublish`.
+2. Cierra cualquier URL publica que quedara (`instabox port unpublish`), detecta
+   la IP de `tailscale0` del box y resuelve las URLs de la Tailnet. **No publica
+   ningun puerto**: el web y la API quedan en el loopback y el acceso es por la
+   Tailnet.
 3. Genera el `.env` de produccion **en el box**: reutiliza los secretos que ya
    hubiera y, si no existen, los genera alli mismo (contrasenas de Postgres y
    Redis, un `JWT_SECRET` de 64 caracteres, la contrasena del admin
@@ -687,7 +688,7 @@ El script (idempotente, se puede repetir) hace lo siguiente:
 
 El acceso es `http://copaurb.home` (y `http://api.copaurb.home` para la API
 directa): las resuelve el dnsmasq del PC y las sirve el Caddy del PC, que hace
-de proxy hacia la VM por la Tailnet.
+de proxy hacia el proxy de la VM (Caddy), que a su vez reenvia al web.
 
 Por defecto la PWA y la API comparten origen: `VITE_API_URL` es la URL del web
 y nginx hace proxy de `/api` y `/ws` hacia la API. Para llamar a la API
@@ -731,17 +732,18 @@ Secrets que hay que crear en el repositorio (**Settings > Secrets and variables
 Variables opcionales (pestana **Variables**): `INSTABOX_BOX` (nombre o id del
 box; por defecto `box-42c7a8`), `ADMIN_EMAIL` (por defecto
 `admin@copaurb.local`), `CAPTAIN_PIN_LENGTH` (longitud del PIN de los
-capitanes: 6 por defecto, admitidos 6, 7 y 8), `TAILNET_BIND_HOST` (IP de
-`tailscale0` de la VM; por defecto `100.86.53.58`), `TAILNET_WEB_URL` (por
-defecto `http://copaurb.home`) y `TAILNET_API_URL` (por defecto
-`http://api.copaurb.home`).
+capitanes: 6 por defecto, admitidos 6, 7 y 8), `TAILNET_WEB_URL` (por
+defecto `http://copaurb.home`), `TAILNET_API_URL` (por defecto
+`http://api.copaurb.home`) y `TAILNET_ALT_ORIGIN` (origen adicional en
+`CORS_ORIGINS`; por defecto `http://copaurb-box.tailaf7ae1.ts.net`).
 
 El workflow comprueba que los secrets existen y tienen el formato esperado
-(sin mostrar su valor), rechaza `0.0.0.0` en `TAILNET_BIND_HOST` (ADR-006),
-cierra la URL publica que hubiera, sube el repo, escribe el `.env` en el box,
-levanta `docker compose -f docker-compose.prod.yml up -d --build` y comprueba
-`/healthz`, `/readyz` y el web en la IP de la Tailnet. Para desplegar a mano:
-pestana **Actions** > *Desplegar en la Tailnet* > **Run workflow**.
+(sin mostrar su valor), cierra la URL publica que hubiera, comprueba que el
+proxy de la VM escucha en la IP de `tailscale0`, sube el repo, escribe el `.env`
+en el box, levanta `docker compose -f docker-compose.prod.yml up -d --build` y
+comprueba `/healthz`, `/readyz`, el web y la entrada por la Tailnet (y que nada
+escuche en `0.0.0.0`). Para desplegar a mano: pestana **Actions** > *Desplegar
+en la Tailnet* > **Run workflow**.
 
 Un box pausado se despierta solo con `push`/`exec`. En el plan gratuito, tras
 una pausa por limite de tiempo puede haber un enfriamiento de varios minutos:
@@ -760,7 +762,6 @@ Todas estan documentadas en `.env.example`. Las que hay que tocar si o si:
 | `JWT_SECRET` | Firma HS256; obligatorio y de al menos 32 caracteres (`openssl rand -hex 32`) |
 | `CORS_ORIGINS` | Origenes permitidos, separados por comas (la URL del web dentro de la Tailnet) |
 | `PUBLIC_BASE_URL` | URL (dentro de la Tailnet) con la que se alcanzan los enlaces que genera la API |
-| `TAILNET_BIND_HOST` | IP de `tailscale0` donde se ligan el web y la API; nunca `0.0.0.0` (ADR-006) |
 | `WEB_URL`, `API_URL` | URLs del web y de la API dentro de la Tailnet |
 | `VITE_API_URL` | URL de la API que usa el navegador; se hornea en el bundle |
 | `SEED_DEMO_DATA` | `true` siembra el torneo de ejemplo; `false` deja la base vacia |
@@ -785,10 +786,10 @@ curl -fsS http://localhost:8081/api/v1/tournaments/copa-inter-urb-2026
 curl -fsSI http://localhost:8080/           # web (nginx) -> 200
 ```
 
-En el box, los mismos `curl` contra la IP de la Tailnet y el estado del stack:
+En el box, los mismos `curl` contra el loopback y el estado del stack:
 
 ```bash
-instabox exec mi-box -- curl -fsS http://100.86.53.58:8081/readyz
+instabox exec mi-box -- curl -fsS http://127.0.0.1:8081/readyz
 instabox exec mi-box --cwd /data/home/copa-urb -- docker compose -f docker-compose.prod.yml ps
 instabox exec mi-box --cwd /data/home/copa-urb -- docker compose -f docker-compose.prod.yml logs -f api
 ```
