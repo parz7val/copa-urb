@@ -185,7 +185,7 @@ jobs:
         run: |
           set -uo pipefail
           ip="$(instabox exec "$BOX" -- tailscale ip -4 2>/dev/null | tr -d '[:space:]' | head -n 1)"
-          host="$(instabox exec "$BOX" -- tailscale status --self --json 2>/dev/null | sed -n 's/.*"DNSName":"\([^"]*\)".*/\1/p' | cut -d. -f1)"
+          host="$(instabox exec "$BOX" -- tailscale status --self --json 2>/dev/null | grep -m1 '"HostName"' | sed 's/.*: *"\([^"]*\)".*/\1/')"
           if [ -z "$ip" ]; then
             echo "::warning::No se pudo detectar la IP de tailscale0 del box: la app quedara inaccesible desde la Tailnet."
             echo "ip=" >> "$GITHUB_OUTPUT"
@@ -193,6 +193,10 @@ jobs:
             exit 0
           fi
           echo "IP de la Tailnet en el box: $ip"
+          if [ -z "$host" ]; then
+            host="copaurb-box"
+            echo "No se pudo detectar el nombre de la maquina: se usa '$host'"
+          fi
           echo "Nombre de la maquina en la Tailnet: ${host:-<desconocido>}"
           echo "ip=$ip" >> "$GITHUB_OUTPUT"
           echo "host=$host" >> "$GITHUB_OUTPUT"
