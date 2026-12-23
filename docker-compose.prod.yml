@@ -6,19 +6,24 @@
 # los secretos). El .env es la unica fuente de configuracion: compose lo usa
 # tanto para interpolar este fichero como para inyectarlo en los contenedores.
 #
-# Puertos en el host (para poder publicarlos):
-#   web       8080  -> PWA (nginx)      <- el que se publica (0.0.0.0)
-#   api       8081  -> API Go            <- opcional, solo si el navegador
-#                                           llama a la API directamente
+# Puertos en el host (dentro de la Tailnet):
+#   web       8080  -> PWA (nginx)      <- TAILNET_BIND_HOST (IP de tailscale0)
+#   api       8081  -> API Go            <- TAILNET_BIND_HOST
 #   postgres  5434  -> solo depuracion; NO publicar
 #   redis     6380  -> solo depuracion; NO publicar
 #
-# Solo el puerto del web se publica en 0.0.0.0 (es el que ve el visitante).
-# Postgres, redis y api se anclan a 127.0.0.1: siguen siendo accesibles desde
-# el host (psql, redis-cli, curl) pero NO se exponen a la red local. Dentro de
-# Docker los servicios se hablan por la red interna (copaurb_net) y por nombre
-# de servicio (postgres:5432, redis:6379, api:8080), que es como los usa el
-# nginx y la API; el puerto del host no hace falta para eso.
+# TAILNET_BIND_HOST es la IP de la interfaz tailscale0 de la VM (por ejemplo
+# 100.86.53.58). El web y la API se ligan SOLO a esa IP: los alcanza el Caddy
+# del PC, que hace de proxy desde la Tailnet, y NO internet. Nunca 0.0.0.0
+# (ADR-006). Si se deja vacio, se ligan a 127.0.0.1 y solo los ve el propio
+# host (util para depurar en la VM, inservible desde fuera).
+#
+# Postgres y redis se anclan a 127.0.0.1: siguen siendo accesibles desde el
+# host (psql, redis-cli, curl) pero NO se exponen ni a la red local ni a la
+# Tailnet. Dentro de Docker los servicios se hablan por la red interna
+# (copaurb_net) y por nombre de servicio (postgres:5432, redis:6379,
+# api:8080), que es como los usa el nginx y la API; el puerto del host no hace
+# falta para eso.
 #
 # Orden de arranque: postgres + redis (healthy) -> migrate (migraciones y,
 # si SEED_DEMO_DATA=true, datos de demostracion) -> api (healthy) -> web.
@@ -149,10 +154,12 @@ services:
     <<: *backend
     restart: unless-stopped
     ports:
-      # Solo desde el loopback del host: el nginx del contenedor web y el
-      # navegador (si comparten origen) llegan a la API por la red interna
-      # (api:8080), no por este puerto.
-      - "127.0.0.1:${API_PORT:-8081}:8080"
+      # Solo en la IP de la Tailnet (TAILNET_BIND_HOST): la API es alcanzable
+      # desde el Caddy del PC y desde los dispositivos de la Tailnet, nunca
+      # desde internet. Con TAILNET_BIND_HOST vacio se liga a 127.0.0.1.
+      # El nginx del contenedor web y el navegador (si comparten origen)
+      # llegan a la API por la red interna (api:8080), no por este puerto.
+      - "${TAILNET_BIND_HOST:-127.0.0.1}:${API_PORT:-8081}:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -169,7 +176,7 @@ services:
 
   # ---------------------------------------------------------------------------
   # PWA (nginx). VITE_API_URL se hornea en el bundle: hay que reconstruir la
-  # imagen cuando cambia la URL publica de la API.
+  # imagen cuando cambia la URL de la API.
   # ---------------------------------------------------------------------------
   web:
     build:
@@ -179,9 +186,10 @@ services:
     image: copaurb-web:latest
     restart: unless-stopped
     ports:
-      # Este es el UNICO puerto publicado en 0.0.0.0: lo publica instabox y lo
-      # ve el visitante. Los demas servicios se quedan en el loopback.
-      - "0.0.0.0:${WEB_PORT:-8080}:80"
+      # El web se liga a la IP de la Tailnet (TAILNET_BIND_HOST), no a
+      # 0.0.0.0: lo alcanza el Caddy del PC, que hace de proxy, y NO internet
+      # (ADR-006). Con TAILNET_BIND_HOST vacio se liga a 127.0.0.1.
+      - "${TAILNET_BIND_HOST:-127.0.0.1}:${WEB_PORT:-8080}:80"
     depends_on:
       api:
         condition: service_healthy
