@@ -168,7 +168,7 @@ fi
 # IP de tailscale0 del box: es donde el 'tailscale serve' publica la app.
 TAILNET_IP="${TAILNET_IP:-$(instabox exec "$BOX" -- tailscale ip -4 2>/dev/null | tr -d '[:space:]' | head -n 1)}"
 # Host que espera el 'tailscale serve' del box: el nombre de la maquina.
-TAILNET_SERVE_HOST="${TAILNET_SERVE_HOST:-$(instabox exec "$BOX" -- tailscale status --self --json 2>/dev/null | sed -n 's/.*"DNSName":"\([^"]*\)".*/\1/p' | cut -d. -f1)}"
+TAILNET_SERVE_HOST="${TAILNET_SERVE_HOST:-$(instabox exec "$BOX" -- tailscale status --self --json 2>/dev/null | grep -m1 '"HostName"' | sed 's/.*: *"\([^"]*\)".*/\1/')}"
 TAILNET_SERVE_HOST="${TAILNET_SERVE_HOST:-copaurb-box}"
 if [ -z "$TAILNET_IP" ]; then
   warn "no se pudo detectar la IP de tailscale0 del box (TAILNET_IP vacio): la comprobacion del proxy se omite"
