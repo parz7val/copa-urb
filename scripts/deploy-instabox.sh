@@ -6,7 +6,7 @@
 #   1. Sube el repositorio al box (solo ficheros versionados por git).
 #   2. Cierra cualquier URL publica que quedara y resuelve las URLs de la
 #      Tailnet. NO publica ningun puerto: la app solo se ve por la Tailnet,
-#      a traves del proxy de la VM y del Caddy del PC (ADR-006).
+#      a traves del 'tailscale serve' del box y del Caddy del PC (ADR-006).
 #   3. Genera el .env de produccion EN EL BOX (secretos incluidos; nunca se
 #      imprimen ni se guardan en esta maquina), incluida la contrasena del
 #      admin que usa el seed.
@@ -28,6 +28,8 @@
 #   TAILNET_IP           IP de tailscale0 de la VM. Se detecta sola
 #                         (`tailscale ip -4` en el box); solo hace falta
 #                         pasarla si la deteccion falla.
+#   TAILNET_SERVE_HOST   nombre de la maquina en la Tailnet, que es el 'Host'
+#                         que espera el 'tailscale serve' del box (copaurb-box).
 #   WEB_URL               URL del web dentro de la Tailnet (http://copaurb.home)
 #   API_URL               URL de la API dentro de la Tailnet
 #                         (http://api.copaurb.home)
@@ -90,8 +92,8 @@ REMOTE_DIR="${REMOTE_DIR:-/data/home/copa-urb}"
 WEB_PORT="${WEB_PORT:-8080}"
 API_PORT="${API_PORT:-8081}"
 # El web y la API se anclan al loopback del box: la entrada a la app la hace
-# el proxy de la VM (Caddy), que escucha en la IP de tailscale0. Prohibido
-# ligar a 0.0.0.0/:: (ADR-006).
+# el 'tailscale serve' del box, que publica el web en la IP de tailscale0.
+# Prohibido ligar a 0.0.0.0/:: (ADR-006).
 WEB_URL="${WEB_URL:-http://copaurb.home}"
 API_URL="${API_URL:-http://api.copaurb.home}"
 # Origen adicional permitido: el nombre ts.net de la VM, para quien abra la app
@@ -149,7 +151,7 @@ info "ficheros versionados subidos (node_modules, .git y .env no viajan)"
 # ---------------------------------------------------------------------------
 # No se usa `instabox port publish`: la app NO se expone a internet, solo a la
 # Tailnet (ADR-006). Los contenedores se anclan al loopback del box y la
-# entrada la da el proxy de la VM (Caddy), que escucha en la IP de
+# entrada la da el 'tailscale serve' del box, que publica el web en la IP de
 # tailscale0. El Caddy del PC hace de proxy desde el otro lado.
 log "Configurando el acceso por la Tailnet"
 info "web: $WEB_URL"
@@ -163,8 +165,11 @@ else
   info "no habia URL publica publicada para el puerto $WEB_PORT"
 fi
 
-# IP de tailscale0 del box: es donde escucha el proxy que expone la app.
+# IP de tailscale0 del box: es donde el 'tailscale serve' publica la app.
 TAILNET_IP="${TAILNET_IP:-$(instabox exec "$BOX" -- tailscale ip -4 2>/dev/null | tr -d '[:space:]' | head -n 1)}"
+# Host que espera el 'tailscale serve' del box: el nombre de la maquina.
+TAILNET_SERVE_HOST="${TAILNET_SERVE_HOST:-$(instabox exec "$BOX" -- tailscale status --self --json 2>/dev/null | sed -n 's/.*"DNSName":"\([^"]*\)".*/\1/p' | cut -d. -f1)}"
+TAILNET_SERVE_HOST="${TAILNET_SERVE_HOST:-copaurb-box}"
 if [ -z "$TAILNET_IP" ]; then
   warn "no se pudo detectar la IP de tailscale0 del box (TAILNET_IP vacio): la comprobacion del proxy se omite"
 else
@@ -395,16 +400,27 @@ check() { # check NOMBRE URL
   fi
 }
 
+check_host() { # check_host NOMBRE URL HOST
+  if instabox exec "$BOX" -- curl -fsS --max-time 10 -H "Host: $3" "$2" >/dev/null 2>&1; then
+    info "OK   $1 -> $2 (Host: $3)"
+  else
+    warn "FALLO $1 -> $2 (Host: $3)"
+    return 1
+  fi
+}
+
 failed=0
 # El web y la API estan anclados al loopback del box: se comprueban ahi.
 check "api liveness " "http://127.0.0.1:${API_PORT}/healthz" || failed=1
 check "api readiness" "http://127.0.0.1:${API_PORT}/readyz"  || failed=1
 check "web (nginx)  " "http://127.0.0.1:${WEB_PORT}/"        || failed=1
 
-# Y el punto de entrada de la Tailnet (el proxy de la VM) tiene que
-# responder: sin el, la app es inalcanzable desde fuera del box.
+# Y el punto de entrada de la Tailnet (el 'tailscale serve' del box) tiene
+# que responder: sin el, la app es inalcanzable desde fuera del box. El serve
+# enruta por 'Host', asi que hay que enviar el nombre de la maquina.
 if [ -n "$TAILNET_IP" ]; then
-  check "proxy Tailnet" "http://${TAILNET_IP}:${WEB_PORT}/" || failed=1
+  check_host "web por la Tailnet" "http://${TAILNET_IP}:${WEB_PORT}/" "$TAILNET_SERVE_HOST" || failed=1
+  check_host "api por la Tailnet" "http://${TAILNET_IP}:${API_PORT}/healthz" "$TAILNET_SERVE_HOST" || failed=1
 fi
 
 if [ "$failed" -ne 0 ]; then
@@ -417,7 +433,7 @@ log "Despliegue terminado"
 info "PWA (Tailnet):      $WEB_URL"
 info "API en el navegador: $VITE_API_URL"
 info "API (Tailnet):      $API_URL"
-info "Proxy en el box:    ${TAILNET_IP:-<sin IP de Tailnet detectada>}"
+info "Entrada por la Tailnet: ${TAILNET_IP:-<sin IP de Tailnet detectada>}:${WEB_PORT} (Host: ${TAILNET_SERVE_HOST})"
 info "Logs:      instabox exec $BOX --cwd $REMOTE_DIR -- docker compose -f docker-compose.prod.yml logs -f"
 info "Redeploy:  BOX=$BOX ./scripts/deploy-instabox.sh"
 [ "$failed" -eq 0 ] || exit 1

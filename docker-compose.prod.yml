@@ -7,18 +7,20 @@
 # tanto para interpolar este fichero como para inyectarlo en los contenedores.
 #
 # Puertos en el host (siempre en el loopback):
-#   web       8080  -> PWA (nginx)      <- lo publica el Caddy de la VM
+#   web       8080  -> PWA (nginx)      <- lo publica el 'tailscale serve' del box
 #   api       8081  -> API Go            <- idem
 #   postgres  5434  -> solo depuracion; NO publicar
 #   redis     6380  -> solo depuracion; NO publicar
 #
 # El web y la API se anclan a 127.0.0.1: NO se exponen ni a la red local ni a
-# internet. La entrada a la app la hace el proxy de la VM (Caddy), que escucha
-# en la IP de tailscale0 (por ejemplo 100.86.53.58:8080) y reenvia al web; el
-# Caddy del PC hace lo propio desde el otro lado de la Tailnet. La cadena es:
+# internet. La entrada a la app la hace el 'tailscale serve' del box, que
+# publica el web en la IP de tailscale0 (por ejemplo 100.86.53.58:8080) y lo
+# reenvia a 127.0.0.1:8080; el Caddy del PC hace lo propio desde el otro lado
+# de la Tailnet. La cadena es:
 #
-#   navegador -> Caddy del PC (:80, 100.102.29.63) -> Caddy de la VM
-#             (100.86.53.58:8080) -> web (:8080) -> api (por la red interna)
+#   navegador -> Caddy del PC (:80, 100.102.29.63) -> tailscale serve del box
+#             (100.86.53.58:8080 -> 127.0.0.1:8080) -> web (:8080) -> api
+#             (por la red interna)
 #
 # Nada se liga a 0.0.0.0 (ADR-006). Postgres y redis tambien en 127.0.0.1:
 # siguen siendo accesibles desde el host (psql, redis-cli, curl) pero NO se

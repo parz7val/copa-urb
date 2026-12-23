@@ -108,7 +108,7 @@ Copa_urb/
 | [`docs/02-arquitectura-backend.md`](docs/02-arquitectura-backend.md) | Arquitectura del backend |
 | [`docs/03-arquitectura-frontend.md`](docs/03-arquitectura-frontend.md) | Arquitectura del frontend |
 | [`docs/04-base-de-datos.md`](docs/04-base-de-datos.md) | Modelo de datos y migraciones |
-| [`docs/DESPLIEGUE-TAILNET.md`](docs/DESPLIEGUE-TAILNET.md) | Despliegue solo por Tailnet: topologia, proxy del PC y variables (ADR-006) |
+| [`docs/DESPLIEGUE-TAILNET.md`](docs/DESPLIEGUE-TAILNET.md) | Despliegue solo por Tailnet: topologia, `tailscale serve` del box, proxy del PC y variables (ADR-006) |
 | [`docs/PROMPT-FRONTEND.md`](docs/PROMPT-FRONTEND.md) | Contrato de API verificado + prompt de construccion del frontend |
 | [`backend/README.md`](backend/README.md) | Detalle del backend (reglas de construccion, endpoints) |
 | [`frontend/README.md`](frontend/README.md) | Detalle del frontend (PWA, offline, estructura) |
@@ -608,8 +608,8 @@ falta instalar Go ni Node en la maquina de destino: las imagenes se
 construyen dentro de Docker.
 
 El despliegue **no se expone a internet**: el web y la API se anclan a
-`127.0.0.1` en la VM y el acceso es por la Tailnet, a traves del proxy de la VM
-(Caddy) y del Caddy del PC (ADR-006). El detalle esta en
+`127.0.0.1` en la VM y el acceso es por la Tailnet, a traves del
+`tailscale serve` del box y del Caddy del PC (ADR-006). El detalle esta en
 [`docs/DESPLIEGUE-TAILNET.md`](docs/DESPLIEGUE-TAILNET.md).
 
 ### 8.1 Ficheros
@@ -641,8 +641,9 @@ Redis (los dos ultimos solo para depurar). Se pueden cambiar con `WEB_PORT`,
 `API_PORT`, `POSTGRES_PORT` y `REDIS_PORT` en el `.env`.
 
 El web y la API se anclan a `127.0.0.1`, igual que Postgres y Redis: nada
-del stack escucha en `0.0.0.0` (ADR-006). En la VM, el proxy (Caddy) publica
-el web en la IP de `tailscale0` y de ahi se llega desde la Tailnet.
+del stack escucha en `0.0.0.0` (ADR-006). En la VM, el `tailscale serve` del
+box publica el web y la API en la IP de `tailscale0` y de ahi se llega desde la
+Tailnet.
 
 Orden de arranque: `postgres` y `redis` (healthy) → `migrate` (aplica las
 migraciones y, si `SEED_DEMO_DATA=true`, siembra el torneo de ejemplo) → `api`
@@ -683,12 +684,12 @@ El script (idempotente, se puede repetir) hace lo siguiente:
    entorno al desplegar, o rotarla con `FORCE_ROTATE_SECRETS=1` (el seed
    actualiza el hash del admin en la siguiente siembra).
 4. `instabox exec` con `docker compose -f docker-compose.prod.yml up -d --build`.
-5. Comprueba `/healthz`, `/readyz` y el web en la IP de la Tailnet, y muestra
-   las URLs.
+5. Comprueba `/healthz`, `/readyz` y el web en la IP de la Tailnet (con el
+   `Host` que espera el `tailscale serve`), y muestra las URLs.
 
 El acceso es `http://copaurb.home` (y `http://api.copaurb.home` para la API
 directa): las resuelve el dnsmasq del PC y las sirve el Caddy del PC, que hace
-de proxy hacia el proxy de la VM (Caddy), que a su vez reenvia al web.
+de proxy hacia el `tailscale serve` del box, que a su vez reenvia al web.
 
 Por defecto la PWA y la API comparten origen: `VITE_API_URL` es la URL del web
 y nginx hace proxy de `/api` y `/ws` hacia la API. Para llamar a la API
@@ -739,7 +740,7 @@ defecto `http://copaurb.home`), `TAILNET_API_URL` (por defecto
 
 El workflow comprueba que los secrets existen y tienen el formato esperado
 (sin mostrar su valor), cierra la URL publica que hubiera, comprueba que el
-proxy de la VM escucha en la IP de `tailscale0`, sube el repo, escribe el `.env`
+`tailscale serve` del box publica el web, sube el repo, escribe el `.env`
 en el box, levanta `docker compose -f docker-compose.prod.yml up -d --build` y
 comprueba `/healthz`, `/readyz`, el web y la entrada por la Tailnet (y que nada
 escuche en `0.0.0.0`). Para desplegar a mano: pestana **Actions** > *Desplegar
@@ -799,6 +800,14 @@ Y desde el PC, por la Tailnet (el Caddy hace de proxy):
 ```bash
 curl -I http://copaurb.home/               # web
 curl -s http://api.copaurb.home/healthz    # API
+```
+
+Y la entrada de la VM en la Tailnet, desde el propio box (el `tailscale serve`
+enruta por `Host`, asi que hay que enviar el nombre de la maquina):
+
+```bash
+instabox exec mi-box -- tailscale serve status
+instabox exec mi-box -- curl -fsS -H "Host: copaurb-box" http://100.86.53.58:8080/
 ```
 
 ---

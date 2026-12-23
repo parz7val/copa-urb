@@ -3,9 +3,9 @@ name: Desplegar en la Tailnet
 # Despliega FutsalPro (Copa Inter-Urb) en un box de Instabox cada vez que se
 # fusiona algo en `master`, o a mano.
 #
-# La app NO se publica en internet: se liga a la IP de tailscale0 de la VM y
-# solo es accesible por la Tailnet (ADR-006), a traves del proxy del PC
-# (Caddy). Nunca se usa `instabox port publish`.
+# La app NO se publica en internet: se liga al loopback del box y solo es
+# accesible por la Tailnet (ADR-006), a traves del 'tailscale serve' del box
+# y del proxy del PC (Caddy). Nunca se usa `instabox port publish`.
 #
 # Secrets que hay que crear en el repositorio (Settings > Secrets and
 # variables > Actions > New repository secret):
@@ -81,8 +81,8 @@ jobs:
       # Longitud del PIN de los capitanes: 6 por defecto, admitidos 6, 7 y 8.
       CAPTAIN_PIN_LENGTH: ${{ inputs.captain_pin_length || vars.CAPTAIN_PIN_LENGTH || '6' }}
       # ADR-006: los contenedores se anclan al loopback del box y la entrada
-      # a la app la da el proxy de la VM (Caddy), que escucha en la IP de
-      # tailscale0. La IP se detecta en el propio box.
+      # a la app la da el 'tailscale serve' del box, que publica el web en la
+      # IP de tailscale0. La IP se detecta en el propio box.
       TAILNET_WEB_URL: ${{ vars.TAILNET_WEB_URL || 'http://copaurb.home' }}
       TAILNET_API_URL: ${{ vars.TAILNET_API_URL || 'http://api.copaurb.home' }}
       # Origen adicional permitido (el nombre ts.net de la VM), para quien
@@ -176,26 +176,32 @@ jobs:
           fi
 
       # ADR-006: la app solo se ve por la Tailnet. Los contenedores se anclan
-      # al loopback del box y la entrada la da el proxy de la VM, que escucha
-      # en la IP de tailscale0. Aqui se detecta esa IP y se comprueba que el
-      # proxy escucha donde debe (y que nada escucha en 0.0.0.0).
+      # al loopback del box y la entrada la da el 'tailscale serve' del box,
+      # que publica el web en la IP de tailscale0. Aqui se detectan esa IP y
+      # el nombre de la maquina (el 'Host' que espera el serve) y se comprueba
+      # que el serve publica el puerto del web.
       - name: Comprobar la politica Tailnet (ADR-006)
         id: tailnet
         run: |
           set -uo pipefail
           ip="$(instabox exec "$BOX" -- tailscale ip -4 2>/dev/null | tr -d '[:space:]' | head -n 1)"
+          host="$(instabox exec "$BOX" -- tailscale status --self --json 2>/dev/null | sed -n 's/.*"DNSName":"\([^"]*\)".*/\1/p' | cut -d. -f1)"
           if [ -z "$ip" ]; then
             echo "::warning::No se pudo detectar la IP de tailscale0 del box: la app quedara inaccesible desde la Tailnet."
+            echo "ip=" >> "$GITHUB_OUTPUT"
+            echo "host=$host" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "IP de la Tailnet en el box: $ip"
+          echo "Nombre de la maquina en la Tailnet: ${host:-<desconocido>}"
           echo "ip=$ip" >> "$GITHUB_OUTPUT"
-          # El proxy de la VM (Caddy) tiene que escuchar en la IP de la
-          # Tailnet: es el punto de entrada a la app.
-          if instabox exec "$BOX" -- sh -c "ss -ltn | grep -q '${ip}:${WEB_PORT}'" 2>/dev/null; then
-            echo "El proxy de la VM escucha en ${ip}:${WEB_PORT}"
+          echo "host=$host" >> "$GITHUB_OUTPUT"
+          # El 'tailscale serve' del box tiene que publicar el web en el
+          # puerto $WEB_PORT: es el punto de entrada a la app.
+          if instabox exec "$BOX" -- sh -c "tailscale serve status | grep -q ':${WEB_PORT}'" 2>/dev/null; then
+            echo "El 'tailscale serve' del box publica el web en ${ip}:${WEB_PORT}"
           else
-            echo "::warning::El proxy de la VM no escucha en ${ip}:${WEB_PORT}: la app no sera alcanzable desde la Tailnet."
+            echo "::warning::El 'tailscale serve' del box no publica el puerto ${WEB_PORT}: la app no sera alcanzable desde la Tailnet."
           fi
 
       - name: Subir el repositorio al box
@@ -306,7 +312,8 @@ jobs:
           # --- Frontend ---
           VITE_API_URL=${WEB_URL}
           WEB_PORT=8080
-          # URLs dentro de la Tailnet (las sirve el Caddy del PC).
+          # URLs dentro de la Tailnet (las sirve el 'tailscale serve' del box
+          # y el Caddy del PC).
           WEB_URL=${WEB_URL}
           API_URL=${API_URL}
 
@@ -374,15 +381,23 @@ jobs:
             echo "::error::El web no responde en 127.0.0.1:${WEB_PORT}"
             exit 1
           fi
-          # ADR-006: el punto de entrada (el proxy de la VM, en la IP de la
-          # Tailnet) tiene que responder, y nada del stack puede escuchar en
-          # todas las interfaces.
+          # ADR-006: el punto de entrada (el 'tailscale serve' del box, en la IP
+          # de la Tailnet) tiene que responder, y nada del stack puede
+          # escuchar en todas las interfaces. El serve enruta por 'Host', asi
+          # que hay que enviar el nombre de la maquina.
           ip="${{ steps.tailnet.outputs.ip }}"
+          host="${{ steps.tailnet.outputs.host }}"
           if [ -n "$ip" ]; then
-            if instabox exec "$BOX" -- curl -fsS --max-time 20 "http://${ip}:${WEB_PORT}/" >/dev/null 2>&1; then
-              echo "OK   entrada por la Tailnet (${ip}:${WEB_PORT})"
+            if instabox exec "$BOX" -- curl -fsS --max-time 20 -H "Host: ${host}" "http://${ip}:${WEB_PORT}/" >/dev/null 2>&1; then
+              echo "OK   entrada por la Tailnet (${ip}:${WEB_PORT}, Host: ${host})"
             else
-              echo "::error::El proxy de la VM no responde en ${ip}:${WEB_PORT}: la app no sera alcanzable desde la Tailnet."
+              echo "::error::El 'tailscale serve' del box no responde en ${ip}:${WEB_PORT} (Host: ${host}): la app no sera alcanzable desde la Tailnet."
+              exit 1
+            fi
+            if instabox exec "$BOX" -- curl -fsS --max-time 20 -H "Host: ${host}" "http://${ip}:${API_PORT}/healthz" >/dev/null 2>&1; then
+              echo "OK   API por la Tailnet (${ip}:${API_PORT}, Host: ${host})"
+            else
+              echo "::error::El 'tailscale serve' del box no responde en ${ip}:${API_PORT} (Host: ${host})."
               exit 1
             fi
           fi
@@ -434,6 +449,6 @@ jobs:
             echo "- Web: ${{ env.TAILNET_WEB_URL }}"
             echo "- API: ${{ env.TAILNET_API_URL }}"
             echo "- Box: \`$BOX\`"
-            echo "- Entrada por la Tailnet: \`${{ steps.tailnet.outputs.ip }}\` (sin puertos publicos, ADR-006)"
+            echo "- Entrada por la Tailnet: \`${{ steps.tailnet.outputs.ip }}:${{ env.WEB_PORT }}\` (Host: \`${{ steps.tailnet.outputs.host }}\`; sin puertos publicos, ADR-006)"
             echo "- Commit: \`${GITHUB_SHA::7}\`"
           } >> "$GITHUB_STEP_SUMMARY"
