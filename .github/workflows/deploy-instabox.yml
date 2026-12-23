@@ -1,7 +1,11 @@
-name: Desplegar en Instabox
+name: Desplegar en la Tailnet
 
-# Despliega la demo publica de FutsalPro (Copa Inter-Urb) en un box de
-# Instabox cada vez que se fusiona algo en `master`, o a mano.
+# Despliega FutsalPro (Copa Inter-Urb) en un box de Instabox cada vez que se
+# fusiona algo en `master`, o a mano.
+#
+# La app NO se publica en internet: se liga a la IP de tailscale0 de la VM y
+# solo es accesible por la Tailnet (ADR-006), a traves del proxy del PC
+# (Caddy). Nunca se usa `instabox port publish`.
 #
 # Secrets que hay que crear en el repositorio (Settings > Secrets and
 # variables > Actions > New repository secret):
@@ -13,8 +17,8 @@ name: Desplegar en Instabox
 #   POSTGRES_PASSWORD     contrasena de Postgres (solo letras, digitos y . _ ~ -,
 #                         porque va dentro de DATABASE_URL)
 #   REDIS_PASSWORD        contrasena de Redis
-#   SUPABASE_ACCESS_TOKEN (opcional) PAT de Supabase para actualizar el demo_url
-#                         de la tarjeta del portafolio
+#   SUPABASE_ACCESS_TOKEN (opcional) PAT de Supabase para actualizar la tarjeta
+#                         del portafolio
 #   SEED_CAPTAIN_PIN      (opcional) PIN de los equipos de demo, con la longitud
 #                         de CAPTAIN_PIN_LENGTH (6 por defecto); si no esta, se
 #                         genera uno aleatorio en el box
@@ -32,6 +36,10 @@ name: Desplegar en Instabox
 #   CAPTAIN_PIN_LENGTH  longitud del PIN de los capitanes: 6, 7 u 8 (por
 #                       defecto 6). Tambien se puede indicar al lanzar el
 #                       workflow a mano (input captain_pin_length)
+#   TAILNET_BIND_HOST   IP de tailscale0 de la VM donde se ligan el web y la
+#                       API (por defecto 100.86.53.58). Prohibido 0.0.0.0 (ADR-006).
+#   TAILNET_WEB_URL     URL del web dentro de la Tailnet (http://copaurb.home)
+#   TAILNET_API_URL     URL de la API dentro de la Tailnet (http://api.copaurb.home)
 #
 # Ningun secreto se imprime en los logs: viajan por el entorno del runner y
 # por stdin hacia el box, y el .env se escribe alli con permisos 600.
@@ -47,6 +55,10 @@ on:
         type: string
       captain_pin_length:
         description: 'Longitud del PIN de los capitanes: 6, 7 u 8 (vacio = variable CAPTAIN_PIN_LENGTH o 6)'
+        required: false
+        type: string
+      tailnet_bind_host:
+        description: 'IP de tailscale0 de la VM donde se ligan el web y la API (vacio = variable TAILNET_BIND_HOST o 100.86.53.58). Nunca 0.0.0.0'
         required: false
         type: string
 
@@ -74,6 +86,13 @@ jobs:
       API_PORT: '8081'
       # Longitud del PIN de los capitanes: 6 por defecto, admitidos 6, 7 y 8.
       CAPTAIN_PIN_LENGTH: ${{ inputs.captain_pin_length || vars.CAPTAIN_PIN_LENGTH || '6' }}
+      # ADR-006: IP de tailscale0 de la VM. El web y la API se ligan solo ahi;
+      # nunca a 0.0.0.0. Con ella vacia se ligan a 127.0.0.1 y el proxy del PC
+      # no los alcanza.
+      TAILNET_BIND_HOST: ${{ inputs.tailnet_bind_host || vars.TAILNET_BIND_HOST || '100.86.53.58' }}
+      # URLs dentro de la Tailnet (las sirve el Caddy del PC).
+      TAILNET_WEB_URL: ${{ vars.TAILNET_WEB_URL || 'http://copaurb.home' }}
+      TAILNET_API_URL: ${{ vars.TAILNET_API_URL || 'http://api.copaurb.home' }}
 
     steps:
       - name: Checkout
@@ -150,23 +169,29 @@ jobs:
             exit 1
           fi
 
-      - name: Publicar el puerto del web
-        id: puerto
+      # Un despliegue anterior dejo el puerto del web publicado en internet.
+      # Se cierra: la app solo debe verse por la Tailnet (ADR-006).
+      - name: Cerrar la URL publica anterior (ADR-006)
+        run: |
+          set -uo pipefail
+          if instabox port unpublish "$BOX" "$WEB_PORT" >/dev/null 2>&1; then
+            echo "URL publica del puerto $WEB_PORT cerrada"
+          else
+            echo "No habia ninguna URL publica publicada para el puerto $WEB_PORT"
+          fi
+
+      # ADR-006: la app solo se ve por la Tailnet. 0.0.0.0 (o ::) la
+      # exponen a internet, asi que se rechaza antes de tocar el box.
+      - name: Comprobar la politica Tailnet (ADR-006)
         run: |
           set -euo pipefail
-          salida="$(instabox port publish "$BOX" "$WEB_PORT" --name copaurb-web --json 2>/dev/null || true)"
-          url="$(printf '%s' "$salida" | jq -r '[.. | objects | .url? // empty] | first // empty')"
-          if [ -z "$url" ] || [ "$url" = "null" ]; then
-            # Sin JSON: la salida en texto trae la URL en una linea.
-            salida="$(instabox port publish "$BOX" "$WEB_PORT" --name copaurb-web 2>/dev/null || true)"
-            url="$(printf '%s' "$salida" | grep -oE 'https://[A-Za-z0-9._-]+' | head -n 1 || true)"
-          fi
-          if [ -z "$url" ]; then
-            echo "::error::No se pudo publicar el puerto $WEB_PORT ni obtener su URL"
-            exit 1
-          fi
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Web publicada en $url"
+          case "$TAILNET_BIND_HOST" in
+            0.0.0.0|::|\*|\[::\]|'')
+              echo "::error::TAILNET_BIND_HOST='$TAILNET_BIND_HOST' no es valido. Usa la IP de tailscale0 de la VM (p. ej. 100.86.53.58); 0.0.0.0 y :: estan prohibidos por ADR-006."
+              exit 1
+              ;;
+          esac
+          echo "El web y la API se ligan en $TAILNET_BIND_HOST (Tailnet); no se publica ningun puerto."
 
       - name: Subir el repositorio al box
         run: |
@@ -183,13 +208,15 @@ jobs:
           REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
           SEED_CAPTAIN_PIN: ${{ secrets.SEED_CAPTAIN_PIN }}
           ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
-          WEB_URL: ${{ steps.puerto.outputs.url }}
+          WEB_URL: ${{ env.TAILNET_WEB_URL }}
+          API_URL: ${{ env.TAILNET_API_URL }}
         run: |
           set -euo pipefail
 
           # SEED_CAPTAIN_PIN es opcional: si no hay secret, el box genera un
           # PIN aleatorio de la longitud configurada (no se muestra).
-          prefijo="$(printf 'export REMOTE_DIR=%q\nexport WEB_URL=%q' "$REMOTE_DIR" "$WEB_URL")"
+          prefijo="$(printf 'export REMOTE_DIR=%q\nexport WEB_URL=%q\nexport API_URL=%q\nexport TAILNET_BIND_HOST=%q' \
+            "$REMOTE_DIR" "$WEB_URL" "$API_URL" "$TAILNET_BIND_HOST")"
           for var in JWT_SECRET ADMIN_PASSWORD POSTGRES_PASSWORD REDIS_PASSWORD \
                      ADMIN_EMAIL SEED_CAPTAIN_PIN CAPTAIN_PIN_LENGTH; do
             if [ -n "${!var:-}" ]; then
@@ -248,6 +275,11 @@ jobs:
           PUBLIC_BASE_URL=${WEB_URL}
           API_PORT=8081
 
+          # --- Red (ADR-006) ---
+          # IP de tailscale0 donde se ligan el web y la API. Compose la
+          # interpola al publicar los puertos; nunca 0.0.0.0.
+          TAILNET_BIND_HOST=${TAILNET_BIND_HOST}
+
           # --- Autenticacion ---
           JWT_SECRET=${JWT_SECRET}
           ACCESS_TOKEN_TTL=15m
@@ -269,11 +301,14 @@ jobs:
           CLOCK_TYPE_FALLBACK=STOPPAGE
 
           # --- CORS / WebSocket ---
-          CORS_ORIGINS=${WEB_URL}
+          CORS_ORIGINS=${WEB_URL},${API_URL}
 
           # --- Frontend ---
           VITE_API_URL=${WEB_URL}
           WEB_PORT=8080
+          # URLs dentro de la Tailnet (las sirve el Caddy del PC).
+          WEB_URL=${WEB_URL}
+          API_URL=${API_URL}
 
           # --- Datos de demostracion y credenciales del seed ---
           SEED_DEMO_DATA=true
@@ -312,8 +347,9 @@ jobs:
         run: |
           set -uo pipefail
           ok=0
+          # El web y la API se ligan a la IP de la Tailnet: se comprueban ahi.
           for intento in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            if instabox exec "$BOX" -- curl -fsS --max-time 10 "http://127.0.0.1:${API_PORT}/healthz" >/dev/null 2>&1; then
+            if instabox exec "$BOX" -- curl -fsS --max-time 10 "http://${TAILNET_BIND_HOST}:${API_PORT}/healthz" >/dev/null 2>&1; then
               echo "OK   api /healthz (intento $intento)"
               ok=1
               break
@@ -326,38 +362,38 @@ jobs:
             instabox exec "$BOX" --cwd "$REMOTE_DIR" -- docker compose -f docker-compose.prod.yml logs --tail 40 || true
             exit 1
           fi
-          if instabox exec "$BOX" -- curl -fsS --max-time 10 "http://127.0.0.1:${API_PORT}/readyz" >/dev/null 2>&1; then
+          if instabox exec "$BOX" -- curl -fsS --max-time 10 "http://${TAILNET_BIND_HOST}:${API_PORT}/readyz" >/dev/null 2>&1; then
             echo "OK   api /readyz"
           else
             echo "::error::La API no pasa /readyz (Postgres o Redis)"
             exit 1
           fi
-          if curl -fsS --max-time 20 "${{ steps.puerto.outputs.url }}/" >/dev/null 2>&1; then
-            echo "OK   web publico ${{ steps.puerto.outputs.url }}/"
+          if instabox exec "$BOX" -- curl -fsS --max-time 20 "http://${TAILNET_BIND_HOST}:${WEB_PORT}/" >/dev/null 2>&1; then
+            echo "OK   web en la Tailnet (${TAILNET_BIND_HOST}:${WEB_PORT})"
           else
-            echo "::error::El web publico no responde"
+            echo "::error::El web no responde en ${TAILNET_BIND_HOST}:${WEB_PORT}"
             exit 1
           fi
 
       # Opcional: si no hay SUPABASE_ACCESS_TOKEN, este paso no corre. Si
       # falla, el despliegue (que ya esta hecho) no se da por fallido.
-      - name: Actualizar el demo_url de la tarjeta del portafolio
+      - name: Retirar el demo_url de la tarjeta del portafolio
         continue-on-error: true
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          WEB_URL: ${{ steps.puerto.outputs.url }}
         run: |
           set -euo pipefail
           if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
-            echo "::notice::No hay SUPABASE_ACCESS_TOKEN: se omite la actualizacion del demo_url en el portafolio."
+            echo "::notice::No hay SUPABASE_ACCESS_TOKEN: se omite la actualizacion de la tarjeta del portafolio."
             exit 0
           fi
+          # La demo ya no es publica (solo Tailnet, ADR-006): el enlace de la
+          # tarjeta del portafolio dejaria de funcionar, asi que se retira.
           # id '10' = Copa Inter-Urb en public.cards y public.projects_meta.
-          # El valor se escapa como literal SQL (comillas simples duplicadas).
           sql="WITH c AS (
-                 UPDATE public.cards SET demo_url = '${WEB_URL//\'/\'\'}', updated_at = now() WHERE id = '10' RETURNING id
+                 UPDATE public.cards SET demo_url = '', updated_at = now() WHERE id = '10' RETURNING id
                ), p AS (
-                 UPDATE public.projects_meta SET demo_url = '${WEB_URL//\'/\'\'}', updated_at = now() WHERE id = '10' RETURNING id
+                 UPDATE public.projects_meta SET demo_url = '', updated_at = now() WHERE id = '10' RETURNING id
                )
                SELECT (SELECT count(*) FROM c) AS cards, (SELECT count(*) FROM p) AS projects_meta;"
           cuerpo="$(jq -n --arg q "$sql" '{query: $q}')"
@@ -371,14 +407,16 @@ jobs:
             echo "::warning::No se pudo actualizar el demo_url en Supabase (HTTP $codigo). El despliegue si se ha hecho."
             exit 1
           fi
-          echo "demo_url de la tarjeta 10 actualizado a $WEB_URL"
+          echo "demo_url de la tarjeta 10 retirado (la demo ya no es publica)"
 
       - name: Resumen
         run: |
           {
-            echo "### Demo desplegada"
+            echo "### FutsalPro desplegado (solo Tailnet)"
             echo
-            echo "- Web: ${{ steps.puerto.outputs.url }}"
+            echo "- Web: ${{ env.TAILNET_WEB_URL }}"
+            echo "- API: ${{ env.TAILNET_API_URL }}"
             echo "- Box: \`$BOX\`"
+            echo "- Ligado en: \`$TAILNET_BIND_HOST\` (Tailnet; sin puertos publicos, ADR-006)"
             echo "- Commit: \`${GITHUB_SHA::7}\`"
           } >> "$GITHUB_STEP_SUMMARY"

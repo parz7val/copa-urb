@@ -4,7 +4,9 @@
 #
 # Que hace, en orden:
 #   1. Sube el repositorio al box (solo ficheros versionados por git).
-#   2. Publica el puerto del web y obtiene su URL publica.
+#   2. Fija la IP de la Tailnet donde se ligan el web y la API y resuelve las
+#      URLs internas. NO publica ningun puerto: la app solo se ve por la
+#      Tailnet, a traves del Caddy del PC (ADR-006).
 #   3. Genera el .env de produccion EN EL BOX (secretos incluidos; nunca se
 #      imprimen ni se guardan en esta maquina), incluida la contrasena del
 #      admin que usa el seed.
@@ -12,8 +14,7 @@
 #   5. Comprueba /healthz y /readyz de la API y que el web responde.
 #
 # Es idempotente: se puede volver a ejecutar. Los secretos ya presentes en el
-# .env del box se reutilizan (no se regeneran) salvo FORCE_ROTATE_SECRETS=1, y
-# publicar de nuevo un puerto conserva su URL.
+# .env del box se reutilizan (no se regeneran) salvo FORCE_ROTATE_SECRETS=1.
 #
 # Uso:
 #   BOX=mi-box ./scripts/deploy-instabox.sh
@@ -24,12 +25,18 @@
 #   REMOTE_DIR            directorio en el box        (por defecto /data/home/copa-urb)
 #   WEB_PORT              puerto del web en el box   (8080)
 #   API_PORT              puerto de la API en el box (8081)
-#   PUBLISH_API           1 = publicar tambien el puerto de la API (0)
+#   TAILNET_BIND_HOST     IP de tailscale0 en la VM donde se ligan el web y la
+#                         API (por ejemplo 100.86.53.58). Nunca 0.0.0.0 ni ::
+#                         (ADR-006): con ella vacia se ligan a 127.0.0.1 y el
+#                         Caddy del PC no puede alcanzarlos.
+#   WEB_URL               URL del web dentro de la Tailnet (http://copaurb.home)
+#   API_URL               URL de la API dentro de la Tailnet
+#                         (http://api.copaurb.home)
 #   VITE_API_URL          URL de la API para el navegador; por defecto, la URL
-#                         publica del web (mismo origen: nginx hace proxy de
+#                         del web (mismo origen: nginx hace proxy de
 #                         /api y /ws). Si se cambia, el script reconstruye.
-#   CORS_ORIGINS          por defecto, la URL publica del web
-#   PUBLIC_BASE_URL       por defecto, la URL publica del web
+#   CORS_ORIGINS          por defecto, la URL del web
+#   PUBLIC_BASE_URL       por defecto, la URL del web
 #   APP_ENV               production
 #   SEED_DEMO_DATA        true | false (true): siembra el torneo de ejemplo
 #   POSTGRES_USER         copaurb
@@ -61,7 +68,7 @@ warn() { printf '\033[1;33mAVISO: %s\033[0m\n' "$*" >&2; }
 die()  { printf '\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 
 usage() {
-  sed -n '3,54p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,61p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 # ---------------------------------------------------------------------------
@@ -74,7 +81,6 @@ esac
 BOX="${BOX:-${1:-}}"
 [ -n "$BOX" ] || die "falta el nombre del box: BOX=mi-box $0  (o  $0 mi-box)"
 command -v instabox >/dev/null 2>&1 || die "no se encuentra el CLI 'instabox' en el PATH"
-command -v jq >/dev/null 2>&1 || die "se necesita 'jq' para leer la URL publicada"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
@@ -84,7 +90,11 @@ cd "$REPO_ROOT"
 REMOTE_DIR="${REMOTE_DIR:-/data/home/copa-urb}"
 WEB_PORT="${WEB_PORT:-8080}"
 API_PORT="${API_PORT:-8081}"
-PUBLISH_API="${PUBLISH_API:-0}"
+# IP de tailscale0 en la VM. Es la direccion donde el Caddy del PC alcanza el
+# stack. Prohibido 0.0.0.0/:: por ADR-006.
+TAILNET_BIND_HOST="${TAILNET_BIND_HOST:-}"
+WEB_URL="${WEB_URL:-http://copaurb.home}"
+API_URL="${API_URL:-http://api.copaurb.home}"
 APP_ENV="${APP_ENV:-production}"
 SEED_DEMO_DATA="${SEED_DEMO_DATA:-true}"
 POSTGRES_USER="${POSTGRES_USER:-copaurb}"
@@ -118,6 +128,17 @@ if [ -n "${CAPTAIN_PIN_LENGTH:-}" ] && ! printf '%s' "$CAPTAIN_PIN_LENGTH" | gre
   die "CAPTAIN_PIN_LENGTH debe ser un numero entre 6 y 8 (se ha indicado '$CAPTAIN_PIN_LENGTH')"
 fi
 
+# ADR-006: la app solo se ve por la Tailnet. El stack se liga a la IP de
+# tailscale0 de la VM, nunca a todas las interfaces.
+case "${TAILNET_BIND_HOST:-}" in
+  0.0.0.0|::|\*|\[::\])
+    die "TAILNET_BIND_HOST='$TAILNET_BIND_HOST' esta prohibido por ADR-006: usa la IP de tailscale0 (p. ej. 100.86.53.58)"
+    ;;
+esac
+if [ -z "${TAILNET_BIND_HOST:-}" ]; then
+  warn "TAILNET_BIND_HOST esta vacio: el web y la API se ligan a 127.0.0.1 y el Caddy del PC no podra alcanzarlos"
+fi
+
 if [ "$ALLOW_DIRTY" != "1" ] && [ -n "$(git status --porcelain)" ]; then
   git status --short >&2
   die "hay cambios sin commitear: 'instabox push' solo sube los ficheros versionados por git. Commitea primero (o usa ALLOW_DIRTY=1)."
@@ -133,37 +154,25 @@ instabox push -p "$BOX" . "$REMOTE_DIR"
 info "ficheros versionados subidos (node_modules, .git y .env no viajan)"
 
 # ---------------------------------------------------------------------------
-# 2. Publicar puertos y resolver las URLs publicas
+# 2. Resolver las URLs de la Tailnet (sin publicar puertos)
 # ---------------------------------------------------------------------------
-# Publicar de nuevo un puerto ya publicado conserva su URL, asi que esto es
-# idempotente.
-publish_port() { # publish_port PUERTO NOMBRE -> URL por stdout
-  local port="$1" name="$2" out url=""
-  if out="$(instabox port publish "$BOX" "$port" --name "$name" --json 2>/dev/null)"; then
-    url="$(printf '%s' "$out" | jq -r '[.. | objects | .url? // empty] | first // empty' 2>/dev/null || true)"
-  fi
-  if [ -z "$url" ]; then
-    out="$(instabox port publish "$BOX" "$port" --name "$name" 2>/dev/null || true)"
-    url="$(printf '%s' "$out" | grep -oE 'https://[A-Za-z0-9._-]+' | head -n 1 || true)"
-  fi
-  printf '%s' "$url"
-}
-
-log "Publicando el puerto del web ($WEB_PORT)"
-WEB_URL="$(publish_port "$WEB_PORT" "copaurb-web")"
-[ -n "$WEB_URL" ] || die "no se pudo publicar el puerto $WEB_PORT ni obtener su URL"
+# No se usa `instabox port publish`: la app NO se expone a internet, solo a la
+# Tailnet (ADR-006). El acceso es http://copaurb.home, y el proxy es el Caddy
+# del PC, que llega al box por la IP de tailscale0.
+log "Configurando el acceso por la Tailnet"
 info "web: $WEB_URL"
+info "api: $API_URL"
 
-API_URL=""
-if [ "$PUBLISH_API" = "1" ]; then
-  log "Publicando el puerto de la API ($API_PORT)"
-  API_URL="$(publish_port "$API_PORT" "copaurb-api")"
-  [ -n "$API_URL" ] || die "no se pudo publicar el puerto $API_PORT ni obtener su URL"
-  info "api: $API_URL"
+# Si quedara una URL publica de un despliegue anterior, se cierra. No es
+# critico: si ya no hay ninguna, el comando falla y se ignora.
+if instabox port unpublish "$BOX" "$WEB_PORT" >/dev/null 2>&1; then
+  info "URL publica del puerto $WEB_PORT cerrada"
+else
+  info "no habia URL publica publicada para el puerto $WEB_PORT"
 fi
 
 # Por defecto la PWA y la API comparten origen: nginx hace proxy de /api y /ws
-# hacia el contenedor api, asi que basta con publicar el puerto del web.
+# hacia el contenedor api, asi que el navegador solo necesita la URL del web.
 VITE_API_URL="${VITE_API_URL:-$WEB_URL}"
 CORS_ORIGINS="${CORS_ORIGINS:-$WEB_URL}"
 PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-$WEB_URL}"
@@ -189,6 +198,7 @@ for var in APP_ENV POSTGRES_USER POSTGRES_DB POSTGRES_PASSWORD POSTGRES_PORT \
            RATE_LIMIT_PUBLIC_PER_MIN RATE_LIMIT_AUTH_PER_MIN \
            CACHE_TTL SHUTDOWN_TIMEOUT CLOCK_TYPE_FALLBACK \
            VITE_API_URL CORS_ORIGINS PUBLIC_BASE_URL \
+           TAILNET_BIND_HOST WEB_URL API_URL \
            WEB_PORT API_PORT SEED_DEMO_DATA FORCE_ROTATE_SECRETS; do
   if [ -n "${!var:-}" ]; then
     prefix+="$(printf '\nexport %s=%q' "$var" "${!var}")"
@@ -297,6 +307,11 @@ HTTP_ADDR=:8080
 PUBLIC_BASE_URL=$(val PUBLIC_BASE_URL '')
 API_PORT=$(val API_PORT 8081)
 
+# --- Red (ADR-006) ---
+# IP de tailscale0 donde se ligan el web y la API. Compose la interpola para
+# publicar los puertos: nunca 0.0.0.0. Vacio = 127.0.0.1 (solo local).
+TAILNET_BIND_HOST=$(val TAILNET_BIND_HOST '')
+
 # --- Autenticacion ---
 JWT_SECRET=${jwt}
 ACCESS_TOKEN_TTL=$(val ACCESS_TOKEN_TTL 15m)
@@ -323,6 +338,9 @@ CORS_ORIGINS=$(val CORS_ORIGINS '')
 # --- Frontend ---
 VITE_API_URL=$(val VITE_API_URL '')
 WEB_PORT=$(val WEB_PORT 8080)
+# URLs dentro de la Tailnet (las usa el proxy del PC).
+WEB_URL=$(val WEB_URL 'http://copaurb.home')
+API_URL=$(val API_URL 'http://api.copaurb.home')
 
 # --- Datos de demostracion ---
 SEED_DEMO_DATA=$(val SEED_DEMO_DATA true)
@@ -379,9 +397,12 @@ check() { # check NOMBRE URL
 }
 
 failed=0
-check "api liveness " "http://127.0.0.1:${API_PORT}/healthz" || failed=1
-check "api readiness" "http://127.0.0.1:${API_PORT}/readyz"  || failed=1
-check "web (nginx)  " "http://127.0.0.1:${WEB_PORT}/"        || failed=1
+# El web y la API se ligan a la IP de la Tailnet: se comprueban ahi, no en el
+# loopback (a menos que TAILNET_BIND_HOST este vacio).
+BIND="${TAILNET_BIND_HOST:-127.0.0.1}"
+check "api liveness " "http://${BIND}:${API_PORT}/healthz" || failed=1
+check "api readiness" "http://${BIND}:${API_PORT}/readyz"  || failed=1
+check "web (nginx)  " "http://${BIND}:${WEB_PORT}/"        || failed=1
 
 if [ "$failed" -ne 0 ]; then
   warn "alguna comprobacion fallo. Estado y logs en el box:"
@@ -390,11 +411,10 @@ if [ "$failed" -ne 0 ]; then
 fi
 
 log "Despliegue terminado"
-info "PWA (URL publica):  $WEB_URL"
+info "PWA (Tailnet):      $WEB_URL"
 info "API en el navegador: $VITE_API_URL"
-if [ -n "$API_URL" ]; then
-  info "API (URL publica):  $API_URL"
-fi
+info "API (Tailnet):      $API_URL"
+info "Ligado en:          ${TAILNET_BIND_HOST:-127.0.0.1}"
 info "Logs:      instabox exec $BOX --cwd $REMOTE_DIR -- docker compose -f docker-compose.prod.yml logs -f"
 info "Redeploy:  BOX=$BOX ./scripts/deploy-instabox.sh"
 [ "$failed" -eq 0 ] || exit 1

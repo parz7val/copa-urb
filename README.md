@@ -96,7 +96,7 @@ Copa_urb/
 │   └── deploy-instabox.sh       despliegue en un box de Instabox (seccion 8)
 ├── docker-compose.prod.yml      stack completo de produccion (seccion 8)
 ├── .env.example                 variables de produccion (seccion 8)
-├── docs/                        arquitectura del sistema + landing estatico del torneo
+├── docs/                        arquitectura del sistema + despliegue Tailnet + landing estatico del torneo
 └── .github/workflows/ci.yml     integracion continua del backend
 ```
 
@@ -108,6 +108,7 @@ Copa_urb/
 | [`docs/02-arquitectura-backend.md`](docs/02-arquitectura-backend.md) | Arquitectura del backend |
 | [`docs/03-arquitectura-frontend.md`](docs/03-arquitectura-frontend.md) | Arquitectura del frontend |
 | [`docs/04-base-de-datos.md`](docs/04-base-de-datos.md) | Modelo de datos y migraciones |
+| [`docs/DESPLIEGUE-TAILNET.md`](docs/DESPLIEGUE-TAILNET.md) | Despliegue solo por Tailnet: topologia, proxy del PC y variables (ADR-006) |
 | [`docs/PROMPT-FRONTEND.md`](docs/PROMPT-FRONTEND.md) | Contrato de API verificado + prompt de construccion del frontend |
 | [`backend/README.md`](backend/README.md) | Detalle del backend (reglas de construccion, endpoints) |
 | [`frontend/README.md`](frontend/README.md) | Detalle del frontend (PWA, offline, estructura) |
@@ -439,7 +440,7 @@ Variables del backend (todas leidas por `backend/internal/platform/config/config
 | :--- | :--- | :--- |
 | `APP_ENV` | no (`development`) | `development` \| `production` |
 | `HTTP_ADDR` | no (`:8080`) | Direccion de escucha de la API |
-| `PUBLIC_BASE_URL` | no | URL publica usada en los enlaces que genera la API |
+| `PUBLIC_BASE_URL` | no | URL usada en los enlaces que genera la API |
 | `DATABASE_URL` | **si** | Cadena de conexion a PostgreSQL |
 | `REDIS_ADDR` | no (vacio) | `host:puerto` de Redis |
 | `REDIS_PASSWORD` | no | Contrasena de Redis |
@@ -606,6 +607,10 @@ El stack completo (Postgres, Redis, API y PWA) se levanta con un solo
 falta instalar Go ni Node en la maquina de destino: las imagenes se
 construyen dentro de Docker.
 
+El despliegue **no se expone a internet**: el web y la API se ligan a la IP de
+`tailscale0` de la VM y el acceso es por la Tailnet, a traves del Caddy del PC
+(ADR-006). El detalle esta en [`docs/DESPLIEGUE-TAILNET.md`](docs/DESPLIEGUE-TAILNET.md).
+
 ### 8.1 Ficheros
 
 | Fichero | Que hace |
@@ -634,6 +639,11 @@ Puertos en el host: **8080** web, **8081** API, **5434** Postgres, **6380**
 Redis (los dos ultimos solo para depurar). Se pueden cambiar con `WEB_PORT`,
 `API_PORT`, `POSTGRES_PORT` y `REDIS_PORT` en el `.env`.
 
+Donde se ligan el web y la API lo decide `TAILNET_BIND_HOST`: la IP de
+`tailscale0` de la VM (en produccion, `100.86.53.58`). En local se deja
+vacio y se ligan a `127.0.0.1`. Postgres y Redis estan siempre en
+`127.0.0.1`. Nunca se usa `0.0.0.0` (ADR-006).
+
 Orden de arranque: `postgres` y `redis` (healthy) → `migrate` (aplica las
 migraciones y, si `SEED_DEMO_DATA=true`, siembra el torneo de ejemplo) → `api`
 (healthy) → `web`. El servicio `migrate` es de un solo uso (`restart: "no"`);
@@ -647,21 +657,23 @@ claro y la API no arranca. Es a proposito: no se levanta una demo con la
 contrasena del repositorio.
 
 `VITE_API_URL` se hornea en el bundle de la PWA durante el build, asi que
-**cambiar la URL publica obliga a reconstruir la imagen del web** (`up -d
+**cambiar la URL de la API obliga a reconstruir la imagen del web** (`up -d
 --build`), no basta con reiniciar el contenedor. El `.env` y el `.env.local`
 del frontend no entran en la imagen (`.dockerignore`): la URL sale siempre
 del `--build-arg`.
 
-### 8.3 En un box de Instabox
+### 8.3 En un box de Instabox (solo Tailnet)
 
 ```bash
-BOX=mi-box ./scripts/deploy-instabox.sh
+TAILNET_BIND_HOST=100.86.53.58 BOX=mi-box ./scripts/deploy-instabox.sh
 ```
 
 El script (idempotente, se puede repetir) hace lo siguiente:
 
 1. `instabox push` del repositorio al box (solo ficheros versionados por git).
-2. `instabox port publish` del puerto del web y lectura de su URL publica.
+2. Fija `TAILNET_BIND_HOST` (la IP de `tailscale0` de la VM) y resuelve las URLs
+   de la Tailnet. **No publica ningun puerto**: si quedara una URL publica de
+   un despliegue anterior, la cierra con `instabox port unpublish`.
 3. Genera el `.env` de produccion **en el box**: reutiliza los secretos que ya
    hubiera y, si no existen, los genera alli mismo (contrasenas de Postgres y
    Redis, un `JWT_SECRET` de 64 caracteres, la contrasena del admin
@@ -670,14 +682,19 @@ El script (idempotente, se puede repetir) hace lo siguiente:
    entorno al desplegar, o rotarla con `FORCE_ROTATE_SECRETS=1` (el seed
    actualiza el hash del admin en la siguiente siembra).
 4. `instabox exec` con `docker compose -f docker-compose.prod.yml up -d --build`.
-5. Comprueba `/healthz`, `/readyz` y el web, y muestra las URLs.
+5. Comprueba `/healthz`, `/readyz` y el web en la IP de la Tailnet, y muestra
+   las URLs.
 
-Por defecto la PWA y la API comparten origen: `VITE_API_URL` es la URL publica
-del web y nginx hace proxy de `/api` y `/ws` hacia la API, asi que basta con
-publicar un puerto. Para llamar a la API directamente desde el navegador:
+El acceso es `http://copaurb.home` (y `http://api.copaurb.home` para la API
+directa): las resuelve el dnsmasq del PC y las sirve el Caddy del PC, que hace
+de proxy hacia la VM por la Tailnet.
+
+Por defecto la PWA y la API comparten origen: `VITE_API_URL` es la URL del web
+y nginx hace proxy de `/api` y `/ws` hacia la API. Para llamar a la API
+directamente desde el navegador:
 
 ```bash
-PUBLISH_API=1 VITE_API_URL=https://8081-<id>.instabox.tech BOX=mi-box ./scripts/deploy-instabox.sh
+VITE_API_URL=http://api.copaurb.home BOX=mi-box ./scripts/deploy-instabox.sh
 ```
 
 Otras variables utiles del script: `REMOTE_DIR`, `WEB_PORT`, `API_PORT`,
@@ -708,20 +725,23 @@ Secrets que hay que crear en el repositorio (**Settings > Secrets and variables
 | `ADMIN_PASSWORD` | Contrasena del admin que crea el seed; larga y aleatoria, nunca `admin-dev-2026` |
 | `POSTGRES_PASSWORD` | Contrasena de Postgres (solo letras, digitos y `. _ ~ -`: va dentro de `DATABASE_URL`) |
 | `REDIS_PASSWORD` | Contrasena de Redis |
-| `SUPABASE_ACCESS_TOKEN` | Opcional: PAT de Supabase para poner el `demo_url` de la tarjeta 10 del portafolio |
+| `SUPABASE_ACCESS_TOKEN` | Opcional: PAT de Supabase para retirar el `demo_url` de la tarjeta 10 del portafolio |
 | `SEED_CAPTAIN_PIN` | Opcional: PIN de los equipos de demo, con la longitud de `CAPTAIN_PIN_LENGTH`; si no esta, se genera uno aleatorio en el box |
 
 Variables opcionales (pestana **Variables**): `INSTABOX_BOX` (nombre o id del
 box; por defecto `box-42c7a8`), `ADMIN_EMAIL` (por defecto
-`admin@copaurb.local`) y `CAPTAIN_PIN_LENGTH` (longitud del PIN de los
-capitanes: 6 por defecto, admitidos 6, 7 y 8).
+`admin@copaurb.local`), `CAPTAIN_PIN_LENGTH` (longitud del PIN de los
+capitanes: 6 por defecto, admitidos 6, 7 y 8), `TAILNET_BIND_HOST` (IP de
+`tailscale0` de la VM; por defecto `100.86.53.58`), `TAILNET_WEB_URL` (por
+defecto `http://copaurb.home`) y `TAILNET_API_URL` (por defecto
+`http://api.copaurb.home`).
 
 El workflow comprueba que los secrets existen y tienen el formato esperado
-(sin mostrar su valor), publica el puerto del web, sube el repo, escribe el
-`.env` en el box, levanta `docker compose -f docker-compose.prod.yml up -d
---build`, comprueba `/healthz` y `/readyz` y, si hay `SUPABASE_ACCESS_TOKEN`,
-actualiza el `demo_url` de la tarjeta del portafolio. Para desplegar a mano:
-pestana **Actions** > *Desplegar en Instabox* > **Run workflow**.
+(sin mostrar su valor), rechaza `0.0.0.0` en `TAILNET_BIND_HOST` (ADR-006),
+cierra la URL publica que hubiera, sube el repo, escribe el `.env` en el box,
+levanta `docker compose -f docker-compose.prod.yml up -d --build` y comprueba
+`/healthz`, `/readyz` y el web en la IP de la Tailnet. Para desplegar a mano:
+pestana **Actions** > *Desplegar en la Tailnet* > **Run workflow**.
 
 Un box pausado se despierta solo con `push`/`exec`. En el plan gratuito, tras
 una pausa por limite de tiempo puede haber un enfriamiento de varios minutos:
@@ -738,8 +758,10 @@ Todas estan documentadas en `.env.example`. Las que hay que tocar si o si:
 | `DATABASE_URL` | Cadena de conexion de la API; debe apuntar a `postgres:5432` y llevar la misma contrasena |
 | `REDIS_PASSWORD` | Contrasena de Redis (obligatoria; la API la usa para conectar) |
 | `JWT_SECRET` | Firma HS256; obligatorio y de al menos 32 caracteres (`openssl rand -hex 32`) |
-| `CORS_ORIGINS` | Origenes permitidos, separados por comas (la URL publica del web) |
-| `PUBLIC_BASE_URL` | URL publica con la que se alcanzan los enlaces que genera la API |
+| `CORS_ORIGINS` | Origenes permitidos, separados por comas (la URL del web dentro de la Tailnet) |
+| `PUBLIC_BASE_URL` | URL (dentro de la Tailnet) con la que se alcanzan los enlaces que genera la API |
+| `TAILNET_BIND_HOST` | IP de `tailscale0` donde se ligan el web y la API; nunca `0.0.0.0` (ADR-006) |
+| `WEB_URL`, `API_URL` | URLs del web y de la API dentro de la Tailnet |
 | `VITE_API_URL` | URL de la API que usa el navegador; se hornea en el bundle |
 | `SEED_DEMO_DATA` | `true` siembra el torneo de ejemplo; `false` deja la base vacia |
 | `APP_ENV` | `production` en el despliegue: hace que el seed exija las credenciales |
@@ -763,12 +785,19 @@ curl -fsS http://localhost:8081/api/v1/tournaments/copa-inter-urb-2026
 curl -fsSI http://localhost:8080/           # web (nginx) -> 200
 ```
 
-En el box, los mismos `curl` contra `127.0.0.1` y las URLs publicas:
+En el box, los mismos `curl` contra la IP de la Tailnet y el estado del stack:
 
 ```bash
-instabox exec mi-box -- curl -fsS http://127.0.0.1:8081/readyz
+instabox exec mi-box -- curl -fsS http://100.86.53.58:8081/readyz
 instabox exec mi-box --cwd /data/home/copa-urb -- docker compose -f docker-compose.prod.yml ps
 instabox exec mi-box --cwd /data/home/copa-urb -- docker compose -f docker-compose.prod.yml logs -f api
+```
+
+Y desde el PC, por la Tailnet (el Caddy hace de proxy):
+
+```bash
+curl -I http://copaurb.home/               # web
+curl -s http://api.copaurb.home/healthz    # API
 ```
 
 ---
