@@ -1,7 +1,7 @@
 /**
  * Genera los iconos PNG del PWA sin dependencias externas.
  *
- * Dibuja un fondo verde oscuro con un circulo emerald (el balon) y lo
+ * Dibuja un fondo negro con un circulo ash-grey (el balon) y lo
  * guarda como PNG mediante zlib (modulo nativo de Node).
  *
  * Uso: node scripts/gen-icons.mjs
@@ -73,30 +73,30 @@ function render(size) {
       const dy = y - cy;
       const d = Math.sqrt(dx * dx + dy * dy);
 
-      // Fondo: verde muy oscuro con degradado radial suave.
+      // Fondo: negro con un levante radial neutro muy suave.
       const vignette = Math.min(1, d / (size * 0.75));
-      let r0 = Math.round(11 + vignette * 8);
-      let g0 = Math.round(20 + vignette * 10);
-      let b0 = Math.round(16 + vignette * 8);
+      let r0 = Math.round(vignette * 11);
+      let g0 = Math.round(vignette * 13);
+      let b0 = Math.round(vignette * 12);
 
-      // Balon: circulo con el verde de marca (#62a87c) y un borde claro.
+      // Balon: circulo ash-grey (#9fb8ad) de marca con borde alabaster.
       if (d <= r) {
         const t = d / r;
-        r0 = Math.round(98 + t * 10);
-        g0 = Math.round(168 - t * 40);
-        b0 = Math.round(124 - t * 30);
+        r0 = Math.round(159 - t * 16);
+        g0 = Math.round(184 - t * 18);
+        b0 = Math.round(173 - t * 17);
       }
       if (d > r && d <= r * 1.08) {
-        r0 = 166;
-        g0 = 229;
-        b0 = 168;
+        r0 = 230;
+        g0 = 232;
+        b0 = 230;
       }
       // Pentagono central (marca del balon).
       const pent = Math.abs(dx) * 0.9 + Math.abs(dy) * 1.5;
       if (d < r * 0.42 && pent < r * 0.55) {
-        r0 = 6;
-        g0 = 20;
-        b0 = 16;
+        r0 = 0;
+        g0 = 0;
+        b0 = 0;
       }
 
       pixels[i] = r0;

@@ -23,8 +23,8 @@ export default defineConfig({
         short_name: 'FutsalPro',
         description:
           'Consola de mesa tecnica offline-first y portal publico de copas de futsal entre urbanizaciones.',
-        theme_color: '#060b09',
-        background_color: '#060b09',
+        theme_color: '#000000',
+        background_color: '#000000',
         display: 'standalone',
         orientation: 'landscape',
         scope: '/',

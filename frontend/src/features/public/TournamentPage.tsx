@@ -205,7 +205,7 @@ function LiveMatchCard({
   skewMs: number;
 }) {
   return (
-    <div className="rounded-2xl border border-hype-400/30 bg-pitch-900 p-5">
+    <div className="rounded-2xl border border-hype-300/30 bg-pitch-900 p-5">
       <div className="mb-5 flex items-center justify-between gap-3">
         <LivePill />
         <LiveClockDisplay

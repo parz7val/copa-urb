@@ -6,19 +6,23 @@
 <title>Guia visual — Copa Urb / FutsalPro</title>
 <style>
   :root {
-    --pitch-950: #060b09;
-    --pitch-900: #0b1410;
-    --pitch-850: #0f1a15;
-    --pitch-800: #14231c;
-    --pitch-700: #1b2f26;
-    --pitch-600: #36393b;
-    --pitch-500: #62a87c;
-    --pitch-400: #7ee081;
-    --pitch-300: #a6e5a8;
-    --ink-100: #e5e1ee;
-    --ink-200: #b3aec0;
-    --ink-300: #857f91;
-    --ink-400: #635d70;
+    --pitch-950: #000000;
+    --pitch-900: #0b0d0c;
+    --pitch-850: #121514;
+    --pitch-800: #181c1a;
+    --pitch-700: #232926;
+    --pitch-600: #3b423f;
+    --pitch-500: #9fb8ad;
+    --pitch-400: #b9cec5;
+    --pitch-300: #d3e2dc;
+    --ink-100: #e6e8e6;
+    --ink-200: #ced0ce;
+    --ink-300: #959995;
+    --ink-400: #666b67;
+    --hype-400: #0a369d;
+    --hype-500: #1247c4;
+    --hype-300: #8fb1ff;
+    --hype-950: #e6e8e6;
     --amber: #f59e0b;
     --rose: #f43f5e;
     --sky: #0ea5e9;
@@ -94,7 +98,7 @@
   .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500;
            padding: 2px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
   .b-neutral { background: rgba(27,47,38,.9); color: var(--ink-200); border-color: var(--pitch-600); }
-  .b-brand   { background: rgba(98,168,124,.15); color: var(--pitch-300); border-color: rgba(98,168,124,.4); }
+  .b-brand   { background: rgba(159,184,173,.15); color: var(--pitch-300); border-color: rgba(159,184,173,.4); }
   .b-amber   { background: rgba(245,158,11,.15); color: #fcd34d; border-color: rgba(245,158,11,.4); }
   .b-rose    { background: rgba(244,63,94,.15); color: #fda4af; border-color: rgba(244,63,94,.4); }
   .b-sky     { background: rgba(14,165,233,.15); color: #7dd3fc; border-color: rgba(14,165,233,.4); }
@@ -117,7 +121,7 @@
                      border: 1px solid var(--pitch-600); background: var(--pitch-900);
                      color: var(--ink-100); padding: 0 12px; font-size: 14px; }
   input.demo-input::placeholder { color: var(--ink-300); }
-  input.demo-input:focus { border-color: var(--pitch-500); outline: 2px solid var(--pitch-400); outline-offset: 2px; }
+  input.demo-input:focus { border-color: var(--pitch-500); outline: 2px solid var(--hype-300); outline-offset: 2px; }
   .note { font-size: 12px; color: var(--ink-300); margin-top: 10px; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; }
 </style>
@@ -126,15 +130,16 @@
 <div class="wrap">
 
   <h1>Guia visual — Copa Urb / FutsalPro</h1>
-  <p class="sub">Sistema <strong>dark pitch</strong>. Paleta base: Coolors <code>05129139979465981</code>
-     → <code>36393b · 62a87c · 7ee081 · e5e1ee</code>.</p>
+  <p class="sub">Sistema <strong>cobalt nocturno</strong>. Paleta base:
+     <code>#000000 · #e6e8e6 · #ced0ce · #9fb8ad · #0a369d</code>.</p>
 
-  <h2>Los cuatro colores de marca</h2>
+  <h2>Los cinco colores de marca</h2>
   <div class="brand">
-    <div class="swatch s1"><span class="role">1 · neutro</span><span class="name">Gris pizarra</span><span class="hex">#36393b</span></div>
-    <div class="swatch s2"><span class="role">2 · marca</span><span class="name">Verde salvia</span><span class="hex">#62a87c</span></div>
-    <div class="swatch s3"><span class="role">3 · acento</span><span class="name">Verde vivo</span><span class="hex">#7ee081</span></div>
-    <div class="swatch s4"><span class="role">4 · texto</span><span class="name">Marfil lavanda</span><span class="hex">#e5e1ee</span></div>
+    <div class="swatch s1" style="background:var(--ink-200);color:#000000"><span class="role">texto 2</span><span class="name">Dust-grey</span><span class="hex">#ced0ce</span></div>
+    <div class="swatch s2"><span class="role">marca</span><span class="name">Ash-grey</span><span class="hex">#9fb8ad</span></div>
+    <div class="swatch s3" style="background:var(--hype-400);color:var(--hype-950)"><span class="role">acento</span><span class="name">Egyptian-blue</span><span class="hex">#0a369d</span></div>
+    <div class="swatch s4"><span class="role">texto 1</span><span class="name">Alabaster-grey</span><span class="hex">#e6e8e6</span></div>
+    <div class="swatch" style="background:var(--pitch-950);color:var(--ink-100);border-color:var(--pitch-600)"><span class="role">fondo</span><span class="name">Black</span><span class="hex">#000000</span></div>
   </div>
 
   <h2>Rampas</h2>
@@ -142,24 +147,33 @@
     <div class="ramp-row">
       <div class="ramp-label"><b>pitch-*</b><span>superficies + marca</span></div>
       <div class="chips">
-        <div class="chip" style="background:var(--pitch-950)"><span class="t">pitch-950</span><span class="h">#060b09</span></div>
-        <div class="chip" style="background:var(--pitch-900)"><span class="t">pitch-900</span><span class="h">#0b1410</span></div>
-        <div class="chip" style="background:var(--pitch-850)"><span class="t">pitch-850</span><span class="h">#0f1a15</span></div>
-        <div class="chip" style="background:var(--pitch-800)"><span class="t">pitch-800</span><span class="h">#14231c</span></div>
-        <div class="chip" style="background:var(--pitch-700)"><span class="t">pitch-700</span><span class="h">#1b2f26</span></div>
-        <div class="chip" style="background:var(--pitch-600)"><span class="t">pitch-600</span><span class="h">#36393b</span></div>
-        <div class="chip" style="background:var(--pitch-500);color:var(--pitch-950)"><span class="t">pitch-500</span><span class="h">#62a87c</span></div>
-        <div class="chip" style="background:var(--pitch-400);color:var(--pitch-950)"><span class="t">pitch-400</span><span class="h">#7ee081</span></div>
-        <div class="chip" style="background:var(--pitch-300);color:var(--pitch-950)"><span class="t">pitch-300</span><span class="h">#a6e5a8</span></div>
+        <div class="chip" style="background:var(--pitch-950)"><span class="t">pitch-950</span><span class="h">#000000</span></div>
+        <div class="chip" style="background:var(--pitch-900)"><span class="t">pitch-900</span><span class="h">#0b0d0c</span></div>
+        <div class="chip" style="background:var(--pitch-850)"><span class="t">pitch-850</span><span class="h">#121514</span></div>
+        <div class="chip" style="background:var(--pitch-800)"><span class="t">pitch-800</span><span class="h">#181c1a</span></div>
+        <div class="chip" style="background:var(--pitch-700)"><span class="t">pitch-700</span><span class="h">#232926</span></div>
+        <div class="chip" style="background:var(--pitch-600)"><span class="t">pitch-600</span><span class="h">#3b423f</span></div>
+        <div class="chip" style="background:var(--pitch-500);color:var(--pitch-950)"><span class="t">pitch-500</span><span class="h">#9fb8ad</span></div>
+        <div class="chip" style="background:var(--pitch-400);color:var(--pitch-950)"><span class="t">pitch-400</span><span class="h">#b9cec5</span></div>
+        <div class="chip" style="background:var(--pitch-300);color:var(--pitch-950)"><span class="t">pitch-300</span><span class="h">#d3e2dc</span></div>
       </div>
     </div>
     <div class="ramp-row">
       <div class="ramp-label"><b>ink-*</b><span>texto</span></div>
       <div class="chips">
-        <div class="chip" style="background:var(--ink-100);color:var(--pitch-950)"><span class="t">ink-100</span><span class="h">#e5e1ee</span></div>
-        <div class="chip" style="background:var(--ink-200);color:var(--pitch-950)"><span class="t">ink-200</span><span class="h">#b3aec0</span></div>
-        <div class="chip" style="background:var(--ink-300)"><span class="t">ink-300</span><span class="h">#857f91</span></div>
-        <div class="chip" style="background:var(--ink-400)"><span class="t">ink-400</span><span class="h">#635d70</span></div>
+        <div class="chip" style="background:var(--ink-100);color:var(--pitch-950)"><span class="t">ink-100</span><span class="h">#e6e8e6</span></div>
+        <div class="chip" style="background:var(--ink-200);color:var(--pitch-950)"><span class="t">ink-200</span><span class="h">#ced0ce</span></div>
+        <div class="chip" style="background:var(--ink-300)"><span class="t">ink-300</span><span class="h">#959995</span></div>
+        <div class="chip" style="background:var(--ink-400)"><span class="t">ink-400</span><span class="h">#666b67</span></div>
+      </div>
+    </div>
+    <div class="ramp-row">
+      <div class="ramp-label"><b>hype-*</b><span>acento azul</span></div>
+      <div class="chips">
+        <div class="chip" style="background:var(--hype-400);color:var(--hype-950)"><span class="t">hype-400</span><span class="h">#0a369d</span></div>
+        <div class="chip" style="background:var(--hype-500);color:var(--hype-950)"><span class="t">hype-500</span><span class="h">#1247c4</span></div>
+        <div class="chip" style="background:var(--hype-300);color:var(--pitch-950)"><span class="t">hype-300</span><span class="h">#8fb1ff</span></div>
+        <div class="chip" style="background:var(--hype-950);color:var(--pitch-950)"><span class="t">hype-950</span><span class="h">#e6e8e6</span></div>
       </div>
     </div>
   </div>
@@ -167,16 +181,15 @@
   <h2>Contraste (WCAG 2.1)</h2>
   <table>
     <thead>
-      <tr><th>Sobre</th><th>ink-100</th><th>ink-200</th><th>ink-300</th><th>pitch-500</th><th>pitch-400</th></tr>
+      <tr><th>Sobre</th><th>ink-100</th><th>ink-200</th><th>ink-300</th><th>pitch-500</th><th>hype-300</th></tr>
     </thead>
     <tbody>
-      <tr><td>pitch-950</td><td class="pass">15.4 AAA</td><td class="pass">9.2 AAA</td><td class="pass">5.1 AA</td><td class="pass">7.0 AAA</td><td class="pass">12.2 AAA</td></tr>
-      <tr><td>pitch-900</td><td class="pass">14.6 AAA</td><td class="pass">8.7 AAA</td><td class="pass">4.9 AA</td><td class="pass">6.6 AA</td><td class="pass">11.5 AAA</td></tr>
-      <tr><td>pitch-800</td><td class="pass">12.7 AAA</td><td class="pass">7.6 AAA</td><td class="pass">4.2 AA</td><td class="pass">5.8 AA</td><td class="pass">10.0 AAA</td></tr>
-      <tr><td>pitch-700</td><td class="pass">11.0 AAA</td><td class="pass">6.6 AA</td><td class="pass">3.7 AA g</td><td class="pass">5.0 AA</td><td class="pass">8.7 AAA</td></tr>
-      <tr><td>pitch-600</td><td class="pass">9.1 AAA</td><td class="pass">5.4 AA</td><td class="pass">3.0 AA g</td><td class="pass">4.1 AA g</td><td class="pass">7.1 AAA</td></tr>
-      <tr><td>pitch-500</td><td class="fail">2.2 ✗</td><td class="fail">1.3 ✗</td><td class="fail">✗</td><td class="fail">✗</td><td class="fail">✗</td></tr>
-      <tr><td>pitch-400</td><td class="fail">1.3 ✗</td><td class="fail">✗</td><td class="fail">✗</td><td class="fail">✗</td><td class="fail">✗</td></tr>
+      <tr><td>pitch-950</td><td class="pass">17.1 AAA</td><td class="pass">13.5 AAA</td><td class="pass">7.3 AAA</td><td class="pass">9.9 AAA</td><td class="pass">9.9 AAA</td></tr>
+      <tr><td>pitch-900</td><td class="pass">15.8 AAA</td><td class="pass">12.6 AAA</td><td class="pass">6.8 AA</td><td class="pass">9.2 AAA</td><td class="pass">9.2 AAA</td></tr>
+      <tr><td>pitch-800</td><td class="pass">14.0 AAA</td><td class="pass">11.1 AAA</td><td class="pass">6.0 AA</td><td class="pass">8.1 AAA</td><td class="pass">8.1 AAA</td></tr>
+      <tr><td>pitch-700</td><td class="pass">12.0 AAA</td><td class="pass">9.6 AAA</td><td class="pass">5.1 AA</td><td class="pass">7.0 AAA</td><td class="pass">7.0 AAA</td></tr>
+      <tr><td>pitch-600</td><td class="pass">8.4 AAA</td><td class="pass">6.7 AA</td><td class="pass">3.6 AA g</td><td class="pass">4.9 AA</td><td class="pass">4.9 AA</td></tr>
+      <tr><td>hype-400</td><td class="pass">8.4 AAA</td><td class="pass">6.2 AA</td><td class="pass">3.4 AA g</td><td class="fail">1.0 ✗</td><td class="fail">1.0 ✗</td></tr>
     </tbody>
   </table>
   <p class="note">AA g = texto grande (&ge;18.66px, o &ge;14px bold). Minimo exigido: 4.5:1 texto normal, 3:1 texto grande, bordes y elementos de interfaz.</p>
@@ -205,7 +218,8 @@
       <h3>Badges</h3>
       <div class="demo">
         <span class="badge b-neutral">Neutro</span>
-        <span class="badge b-brand">En vivo</span>
+        <span class="badge b-brand">Marca</span>
+        <span class="badge" style="background:rgba(143,177,255,.15);color:#8fb1ff;border-color:rgba(143,177,255,.4)">En vivo</span>
         <span class="badge b-amber">Advertencia</span>
       </div>
       <div class="demo" style="margin-top:10px">
@@ -232,7 +246,7 @@
     <div>
       <h3>Input</h3>
       <input class="demo-input" placeholder="Buscar jugador o urbanization" />
-      <p class="note">Foco: borde `pitch-500` + outline global `pitch-400`.</p>
+      <p class="note">Foco: borde `pitch-500` + outline global `hype-300`.</p>
     </div>
 
     <div>
@@ -241,11 +255,12 @@
     </div>
   </div>
 
-  <h2>Widget Coolors</h2>
-  <p class="note">Para incrustar en el README:</p>
-  <pre style="background:var(--pitch-850);border:1px solid var(--pitch-700);border-radius:12px;padding:14px;overflow:auto;font-size:12px;color:var(--ink-200)">&lt;!-- Coolors Palette Widget --&gt;
-&lt;script src="https://coolors.co/palette-widget/widget.js"&gt;&lt;/script&gt;
-&lt;script data-id="05129139979465981"&gt;new CoolorsPaletteWidget("05129139979465981", ["36393b","62a87c","7ee081","e5e1ee"]); &lt;/script&gt;</pre>
+  <h2>Paleta base</h2>
+  <pre style="background:var(--pitch-850);border:1px solid var(--pitch-700);border-radius:12px;padding:14px;overflow:auto;font-size:12px;color:var(--ink-200)">--black: #000000;
+--alabaster-grey: #e6e8e6;
+--dust-grey: #ced0ce;
+--ash-grey: #9fb8ad;
+--egyptian-blue: #0a369d;</pre>
 
 </div>
 </body>

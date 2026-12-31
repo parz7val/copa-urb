@@ -22,7 +22,7 @@ export function MatchRow({ slug, match }: { slug: string; match: PublicMatch }) 
     >
       <div className="w-12 shrink-0 text-center">
         {live ? (
-          <span className="inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-hype-400">
+          <span className="inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-hype-300">
             <LiveDot />
             Directo
           </span>

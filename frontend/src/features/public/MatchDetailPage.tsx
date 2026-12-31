@@ -110,11 +110,11 @@ export function MatchDetailPage() {
 
             {/* MVP */}
             {mvp ? (
-              <section className="rounded-2xl border border-hype-400/30 bg-hype-400/5 px-4 py-3">
+              <section className="rounded-2xl border border-hype-300/30 bg-hype-300/5 px-4 py-3">
                 <div className="flex items-center gap-3">
                   <LiveDot />
                   <p className="text-sm text-ink-100">
-                    <span className="font-medium text-hype-400">MVP</span> {mvp}
+                    <span className="font-medium text-hype-300">MVP</span> {mvp}
                   </p>
                 </div>
               </section>

@@ -69,7 +69,7 @@ export function AdminPage() {
               >
                 {t.label}
                 {active ? (
-                  <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-hype-400" />
+                  <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-hype-300" />
                 ) : null}
               </button>
             );

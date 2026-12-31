@@ -305,22 +305,30 @@ frontend/src/
 
 ### 4.4 Paleta y guia visual
 
-El sistema visual es *dark pitch*: fondo casi negro con matiz verde para legibilidad bajo luz nocturna y en exteriores, verde salvia como color de marca y verde vivo reservado para lo que esta en directo.
+El sistema visual es *dark nocturno*: fondo negro y superficies grises neutras para legibilidad bajo luz nocturna y en exteriores, ash-grey como color de marca y azul egipcio como acento escaso reservado para lo que esta en directo.
 
-<!-- Coolors Palette Widget -->
-<script src="https://coolors.co/palette-widget/widget.js"></script>
-<script data-id="05129139979465981">new CoolorsPaletteWidget("05129139979465981", ["36393b","62a87c","7ee081","e5e1ee"]); </script>
+Paleta base:
 
-Los cuatro colores de la paleta son tokens del tema de Tailwind v4:
+```css
+/* CSS HEX */
+--black: #000000;
+--alabaster-grey: #e6e8e6;
+--dust-grey: #ced0ce;
+--ash-grey: #9fb8ad;
+--egyptian-blue: #0a369d;
+```
+
+Los cinco colores base son tokens del tema de Tailwind v4:
 
 | Hex | Token | Rol |
 | :--- | :--- | :--- |
-| `#36393b` | `pitch-600` | Neutro: bordes y superficies inertes |
-| `#62a87c` | `pitch-500` | Color de marca: relleno de la accion principal |
-| `#7ee081` | `pitch-400` | Acento: hover, "en vivo", exito, foco |
-| `#e5e1ee` | `ink-100` | Texto principal sobre fondo oscuro |
+| `#000000` | `pitch-950` | Negro: fondo de pagina |
+| `#e6e8e6` | `ink-100` / `hype-950` | Alabaster-grey: texto principal y tinta sobre el azul |
+| `#ced0ce` | `ink-200` | Dust-grey: texto secundario |
+| `#9fb8ad` | `pitch-500` | Ash-grey: color de marca, relleno de la accion principal |
+| `#0a369d` | `hype-400` | Egyptian-blue: acento (en vivo, foco, accion clave) |
 
-**`frontend/src/index.css` es el unico punto de control de la paleta.** El bloque `@theme` define las familias `pitch-*` (superficies y marca) e `ink-*` (texto); el codigo solo usa tokens, nunca valores literales ni las clases `slate-*` / `emerald-*` del tema anterior. Cambiar los colores de la aplicacion se hace ahi y en ningun otro sitio.
+**`frontend/src/index.css` es el unico punto de control de la paleta.** El bloque `@theme` define las familias `pitch-*` (superficies y marca), `ink-*` (texto) y `hype-*` (acento); el codigo solo usa tokens, nunca valores literales ni las clases `slate-*` / `emerald-*` del tema anterior. Cambiar los colores de la aplicacion se hace ahi y en ningun otro sitio.
 
 La guia completa — roles de cada token, matriz de contraste WCAG, tipografia, radios, tamano tactil y recetas de componentes — vive en la skill `.claude/skills/guia-visual/` (ver `SKILL.md` y `references/`), junto con un visor de la paleta en `assets/paleta.html`.
 

@@ -94,7 +94,7 @@ export function NewsPage() {
               <li key={n.id} className="border-b border-pitch-800 pb-6 last:border-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {n.isPinned ? (
-                    <span className="text-[11px] font-medium text-hype-400">Fijada</span>
+                    <span className="text-[11px] font-medium text-hype-300">Fijada</span>
                   ) : null}
                   <span className="text-[11px] text-ink-300">
                     {n.publishedAtUtc ? formatDate(n.publishedAtUtc) : 'Sin fecha'}

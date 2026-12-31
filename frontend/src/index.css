@@ -1,18 +1,20 @@
 /* ============================================================================
    FutsalPro — sistema visual "Pitch Side"
    ============================================================================
-   Paleta base: los cuatro colores de marca del proyecto (Coolors
-   05129139979465981): gris pizarra, verde salvia, verde vivo y marfil.
+   Paleta base (CSS HEX): negro #000000, alabaster-grey #e6e8e6,
+   dust-grey #ced0ce, ash-grey #9fb8ad y egyptian-blue #0a369d.
 
-   Encima de esa base vive el acento "hype" de Onefootball (#E1FF57) y su
-   paleta secundaria de identidad (hype pink, orange, blue, purple). El verde
-   salvia sigue siendo el relleno de marca; el hype verde es el acento
-   escaso: lo vivo, el foco y una sola accion por pantalla.
+   El ash-grey es el color de marca (relleno de la accion principal) y el
+   egyptian-blue es el acento escaso: lo vivo, el foco y una sola accion
+   por pantalla. Las superficies derivan del negro y los textos de
+   alabaster-grey / dust-grey.
 
    Reglas de uso (guia completa en .claude/skills/guia-visual/SKILL.md):
    - index.css es el UNICO sitio donde vive la paleta.
-   - Un acento por pantalla: si todo esta en verde, nada esta destacado.
-   - pitch-500 y pitch-400 llevan texto pitch-950; hype-400 tambien.
+   - Un acento por pantalla: si todo esta en azul, nada esta destacado.
+   - pitch-500 y pitch-400 llevan texto pitch-950; hype-400 lleva texto
+     hype-950 (alabaster). Sobre fondo oscuro, el acento en texto, bordes,
+     tintes y puntos usa hype-300 (tinte claro del azul egipcio).
    - Los colores de identidad identifican a un equipo o torneo: van en rail,
      fondo o borde, nunca como unico portador de informacion.
 
@@ -53,29 +55,30 @@
 }
 
 @theme {
-  /* --- Marca: los cuatro colores de la paleta Coolors --- */
-  --color-pitch-600: #36393b; /* gris pizarra  · borde estandar */
-  --color-pitch-500: #62a87c; /* verde salvia  · relleno de marca */
-  --color-pitch-400: #7ee081; /* verde vivo    · acento de marca */
-  --color-pitch-300: #a6e5a8; /* verde claro  · texto de acento */
+  /* --- Marca: ash-grey y sus claros para hover/texto de acento --- */
+  --color-pitch-600: #3b423f; /* neutro       · borde estandar */
+  --color-pitch-500: #9fb8ad; /* ash-grey     · relleno de marca */
+  --color-pitch-400: #b9cec5; /* ash claro    · hover / exito */
+  --color-pitch-300: #d3e2dc; /* ash mas claro · texto de acento */
 
-  /* --- Superficies: casi negro con matiz verde, para luz nocturna --- */
-  --color-pitch-950: #060b09; /* fondo de pagina */
-  --color-pitch-900: #0b1410; /* fondo de app */
-  --color-pitch-850: #0f1a15; /* superficie elevada */
-  --color-pitch-800: #14231c; /* tarjeta */
-  --color-pitch-700: #1b2f26; /* hover / borde fuerte */
+  /* --- Superficies: negro y grises neutros, para luz nocturna --- */
+  --color-pitch-950: #000000; /* negro        · fondo de pagina */
+  --color-pitch-900: #0b0d0c; /* fondo de app */
+  --color-pitch-850: #121514; /* superficie elevada */
+  --color-pitch-800: #181c1a; /* tarjeta */
+  --color-pitch-700: #232926; /* hover / borde fuerte */
 
-  /* --- Texto: derivaciones del marfil de la marca --- */
-  --color-ink-100: #e5e1ee; /* principal  */
-  --color-ink-200: #b3aec0; /* secundario */
-  --color-ink-300: #857f91; /* terciario / muted */
-  --color-ink-400: #635d70; /* deshabilitado / decorativo */
+  /* --- Texto: derivaciones de alabaster-grey y dust-grey --- */
+  --color-ink-100: #e6e8e6; /* alabaster-grey · principal */
+  --color-ink-200: #ced0ce; /* dust-grey      · secundario */
+  --color-ink-300: #959995; /* terciario / muted */
+  --color-ink-400: #666b67; /* deshabilitado / decorativo */
 
-  /* --- Acento hype: el verde de Onefootball, usado con/workflow --- */
-  --color-hype-400: #e1ff57; /* acento: en vivo, foco, una accion */
-  --color-hype-500: #c9e63c; /* hover del acento */
-  --color-hype-950: #0a0f04; /* tinta sobre hype-400 */
+  /* --- Acento: egyptian-blue, el resalte escaso --- */
+  --color-hype-400: #0a369d; /* azul egipcio · relleno: boton, en vivo, foco */
+  --color-hype-500: #1247c4; /* hover del relleno */
+  --color-hype-300: #8fb1ff; /* texto, bordes, tintes y puntos sobre oscuro */
+  --color-hype-950: #e6e8e6; /* alabaster · tinta sobre hype-400 */
 
   /* --- Identidad: paleta hype secundaria de Onefootball --- */
   /* Relleno o rail (el color puro); tinta segura sobre fondo oscuro. */
@@ -113,7 +116,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-hype-400);
+    outline: 2px solid var(--color-hype-300);
     outline-offset: 2px;
   }
 
