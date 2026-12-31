@@ -139,7 +139,7 @@ export function HomePage() {
                   >
                     <div className="flex shrink-0 items-center gap-2 sm:w-32">
                       {n.isPinned ? (
-                        <span className="text-[11px] font-medium text-hype-400">Fijada</span>
+                        <span className="text-[11px] font-medium text-hype-300">Fijada</span>
                       ) : null}
                       <span className="text-[11px] text-ink-300">
                         {n.publishedAtUtc ? formatDate(n.publishedAtUtc) : 'Sin fecha'}
@@ -174,7 +174,7 @@ function LiveHero({ match }: { match: LiveMatch }) {
   return (
     <Link
       to={`/${match.tournament.slug}/partidos/${match.matchId}`}
-      className="block rounded-2xl border border-hype-400/30 bg-pitch-900 p-5 transition-colors hover:border-hype-400/60"
+      className="block rounded-2xl border border-hype-300/30 bg-pitch-900 p-5 transition-colors hover:border-hype-300/60"
     >
       <div className="mb-5 flex items-center justify-between gap-3">
         <span className="truncate text-xs text-ink-300">{match.tournament.name}</span>
@@ -189,7 +189,7 @@ function LiveHero({ match }: { match: LiveMatch }) {
         homeScore={match.homeScore}
         awayScore={match.awayScore}
         caption={
-          <p className="tabular text-xs font-medium text-hype-400 sm:text-sm">
+          <p className="tabular text-xs font-medium text-hype-300 sm:text-sm">
             {match.periodLabel} · {match.clock.display}
           </p>
         }

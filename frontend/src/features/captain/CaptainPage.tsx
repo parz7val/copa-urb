@@ -29,7 +29,7 @@ const redeemSchema = z.object({
   token: z.string().min(3, 'Ingresa el token de invitacion'),
   teamName: z.string().min(2, 'Ingresa el nombre del equipo'),
   urbanization: z.string().min(2, 'Ingresa la urbanizacion'),
-  colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Color hexadecimal (ej. #62a87c)'),
+  colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Color hexadecimal (ej. #9fb8ad)'),
   captainName: z.string().min(2, 'Ingresa el nombre del capitan'),
   captainPin: z.string().regex(/^\d{6,8}$/, 'El PIN tiene entre 6 y 8 digitos'),
 });
@@ -193,7 +193,7 @@ function RedeemPanel({
       token: inviteToken,
       teamName: '',
       urbanization: '',
-      colorHex: '#62a87c',
+      colorHex: '#9fb8ad',
       captainName: '',
       captainPin: '',
     },

@@ -522,7 +522,7 @@ sync_meta          — clock_skew_ms, last_synced_at
    siempre está visible en el acta en vivo.
 
 **Ergonomía en cancha:** botones de operador con altura mínima de 56–72 px
-en móvil/tablet. Fondo oscuro de alto contraste (`#060b09` a `#0b1410`) para
+en móvil/tablet. Fondo oscuro de alto contraste (`#000000` a `#0b0d0c`) con ash-grey `#9fb8ad` de marca y azul egipcio `#0a369d` de acento, para
 legibilidad bajo luz nocturna y en exteriores. Acentos semánticos:
 `emerald` en vivo/goles/confirmado · `amber` reloj/alertas de faltas/tarjeta
 amarilla · `rose` tarjeta roja/suspensiones/bloqueo · `sky` capitanes ·

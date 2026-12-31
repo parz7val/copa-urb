@@ -5,38 +5,42 @@ description: Guia visual y paleta de marca de Copa Urb / FutsalPro. Definicion d
 
 # Guia visual — Copa Urb / FutsalPro
 
-Sistema visual **"Pitch Side"**: fondo casi negro con matiz verde para legibilidad bajo luz
-nocturna y en exteriores, verde salvia como color de marca y el **verde hype de Onefootball**
-(`#E1FF57`) como acento escaso.
+Sistema visual **"Cobalt nocturno"**: fondo negro y superficies grises neutras para
+legibilidad bajo luz nocturna y en exteriores, **ash-grey** (`#9fb8ad`) como color de marca
+y **azul egipcio** (`#0a369d`) como acento escaso: lo vivo, el foco y una sola accion por
+pantalla.
 
 La estructura de pantallas sigue el lenguaje de Onefootball: una sola pieza focal por
 pantalla, barra inferior de destinos en movil, tira de pestanas con subrayado, listas de
 partidos con escudos y marcador, y el estado "en vivo" inconfundible.
 
-Fuente de verdad de la paleta: los cuatro colores de marca del proyecto (Coolors
-`05129139979465981` → `["36393b","62a87c","7ee081","e5e1ee"]`) mas el acento hype y su
-paleta de identidad, tomados de Onefootball.
+Fuente de verdad de la paleta: la paleta base de cinco colores
+`#000000`, `#e6e8e6`, `#ced0ce`, `#9fb8ad`, `#0a369d` (negro, alabaster-grey, dust-grey,
+ash-grey, egyptian-blue) y sus derivaciones para superficies, textos y tintes.
 
 ## 1. Los colores de marca
 
 | Color | Hex | Token | Rol unico |
 | :--- | :--- | :--- | :--- |
-| Gris pizarra | `#36393b` | `pitch-600` | Neutro: bordes, separadores, superficies inertes |
-| Verde salvia | `#62a87c` | `pitch-500` | Color de marca: relleno de la accion principal |
-| Verde vivo | `#7ee081` | `pitch-400` | Acento de marca: hover, exito, texto de acento |
-| Marfil lavanda | `#e5e1ee` | `ink-100` | Texto principal sobre fondo oscuro |
+| Negro | `#000000` | `pitch-950` | Fondo de pagina y barras fijas |
+| Alabaster-grey | `#e6e8e6` | `ink-100` / `hype-950` | Texto principal y tinta sobre el azul egipcio |
+| Dust-grey | `#ced0ce` | `ink-200` | Texto secundario y descripciones |
+| Ash-grey | `#9fb8ad` | `pitch-500` | Color de marca: relleno de la accion principal |
+| Egyptian-blue | `#0a369d` | `hype-400` | **El acento**: en vivo, foco y la accion clave |
 
-## 2. El acento hype (Onefootball)
+## 2. El acento azul (egyptian-blue)
 
 | Token | Hex | Rol |
 | :--- | :--- | :--- |
-| `hype-400` | `#e1ff57` | **El acento**: estado en vivo, foco y la accion mas importante de la pantalla |
-| `hype-500` | `#c9e63c` | Hover del acento |
-| `hype-950` | `#0a0f04` | Tinta sobre `hype-400` |
+| `hype-400` | `#0a369d` | **El relleno del acento**: boton clave, en vivo, foco. Lleva texto `hype-950` (alabaster, 8.4:1) |
+| `hype-500` | `#1247c4` | Hover del relleno (6.3:1 con `hype-950`) |
+| `hype-300` | `#8fb1ff` | **El acento sobre oscuro**: texto, bordes, tintes, punto en vivo y subrayado (9.2:1 sobre `pitch-900`) |
+| `hype-950` | `#e6e8e6` | Tinta sobre `hype-400` |
 
-Regla dura: **un acento por pantalla**. El hype verde marca una sola cosa a la vez. Si la
-pantalla entera esta en verde, nada esta destacado. Nunca se usa como fondo de una seccion
-entera ni como relleno grande.
+Regla dura: **un acento por pantalla**. El azul marca una sola cosa a la vez. Si la
+pantalla entera esta en azul, nada esta destacado. Nunca se usa como fondo de una seccion
+entera ni como relleno grande. El `hype-400` puro solo se usa como relleno solido (con
+texto `hype-950`); sobre superficies oscuras, texto, bordes y tintes van en `hype-300`.
 
 ## 3. La paleta de identidad
 
@@ -67,24 +71,24 @@ Tailwind.**
 
 | Token | Hex | Uso |
 | :--- | :--- | :--- |
-| `pitch-950` | `#060b09` | Fondo de pagina, barras sticky, cabeceras |
-| `pitch-900` | `#0b1410` | Fondo de app / canvas |
-| `pitch-850` | `#0f1a15` | Superficie elevada (sheet, popover) |
-| `pitch-800` | `#14231c` | Tarjeta |
-| `pitch-700` | `#1b2f26` | Hover de superficie, borde fuerte |
-| `pitch-600` | `#36393b` | Marca: borde estandar y separador |
-| `pitch-500` | `#62a87c` | Marca: relleno de la accion principal |
-| `pitch-400` | `#7ee081` | Marca: exito, texto de acento |
-| `pitch-300` | `#a6e5a8` | Texto de acento sobre fondo oscuro |
+| `pitch-950` | `#000000` | Fondo de pagina, barras sticky, cabeceras |
+| `pitch-900` | `#0b0d0c` | Fondo de app / canvas |
+| `pitch-850` | `#121514` | Superficie elevada (sheet, popover) |
+| `pitch-800` | `#181c1a` | Tarjeta |
+| `pitch-700` | `#232926` | Hover de superficie, borde fuerte |
+| `pitch-600` | `#3b423f` | Neutro: borde estandar y separador |
+| `pitch-500` | `#9fb8ad` | Marca (ash-grey): relleno de la accion principal |
+| `pitch-400` | `#b9cec5` | Marca clara: hover del principal, exito |
+| `pitch-300` | `#d3e2dc` | Texto de acento sobre fondo oscuro |
 
 **`ink-*` — texto**
 
 | Token | Hex | Uso | Contraste sobre `pitch-900` |
 | :--- | :--- | :--- | :--- |
-| `ink-100` | `#e5e1ee` | Titulos, texto principal, cifras | 14.6:1 |
-| `ink-200` | `#b3aec0` | Texto secundario, descripciones | 8.7:1 |
-| `ink-300` | `#857f91` | Texto terciario, metadatos, placeholders | 4.9:1 |
-| `ink-400` | `#635d70` | Deshabilitado, decorativo, separadores | 3.0:1 |
+| `ink-100` | `#e6e8e6` | Titulos, texto principal, cifras | 15.8:1 |
+| `ink-200` | `#ced0ce` | Texto secundario, descripciones | 12.6:1 |
+| `ink-300` | `#959995` | Texto terciario, metadatos, placeholders | 6.8:1 |
+| `ink-400` | `#666b67` | Deshabilitado, decorativo, separadores | 3.6:1 |
 
 **Estados semanticos** (reservados, nunca decoracion): `amber-*` advertencia, `rose-*`
 error y sancion, `sky-*` informativo y rol arbitro. El tono `purple` de `Badge` usa el
@@ -97,9 +101,9 @@ violeta de identidad (`id-purple`).
 2. **Contraste minimo**: 4.5:1 para texto normal, 3:1 para texto grande (>=18.66px o
    >=14px bold), bordes de componentes interactivos y elementos de interfaz. Nunca texto
    de estado sobre el color de marca: `pitch-500`, `pitch-400` y `hype-400` llevan
-   texto `pitch-950` / `hype-950`.
-3. **Un acento por pantalla.** `hype-400` marca *una* accion o *un* estado activo.
-   `pitch-500`/`pitch-400` son la marca, no el acento.
+   texto `pitch-950` / `hype-950`. Sobre oscuro, el acento en texto o borde es `hype-300`.
+3. **Un acento por pantalla.** `hype-400`/`hype-300` marcan *una* accion o *un* estado
+   activo. `pitch-500`/`pitch-400` son la marca, no el acento.
 4. **Sin etiquetas por encima de un titulo.** No hay *eyebrows*, ni linea pequena en caja
    alta sobre un `h1`, ni numeros de seccion. El titulo nombra su seccion.
 5. **Sin insignias por doquier.** Un badge solo si aporta: un estado, un rol, una
@@ -110,15 +114,15 @@ violeta de identidad (`id-purple`).
    seccion tiene un punto focal y el resto se ordena alrededor.
 8. **Sin gradientes, sin brillo, sin sombra.** La profundidad viene del color de superficie
    y de un borde de 1px. `shadow-2xl` solo para modales.
-9. **Foco visible**: `outline: 2px solid` en `hype-400` (ya global en `index.css`). No
+9. **Foco visible**: `outline: 2px solid` en `hype-300` (ya global en `index.css`). No
    se elimina el `outline` sin sustituirlo.
 10. **Numeros que no bailan**: todo numero de cronometro, marcador o dorsal usa la utilidad
     `.tabular`. Un digito que cambia de ancho rompe la lectura en cancha.
 11. **Solo tema oscuro.** `color-scheme: dark` esta activo; no se ofrece tema claro.
 12. **Respeta `prefers-reduced-motion`** (ya global): sin transiciones propias.
-13. **`ink-400` no es un gris de texto.** Da 3.0:1: sirve para iconos decorativos,
-    guiones de hueco vacio y elementos deshabilitados, **nunca para texto que porte
-    informacion** — ni metadatos, ni captions, ni placeholders. Para eso, `ink-300`.
+13. **`ink-400` no es un gris de texto.** Da 3.6:1 sobre `pitch-900`: sirve para iconos
+    decorativos, guiones de hueco vacio y elementos deshabilitados, **nunca para texto que
+    porte informacion** — ni metadatos, ni captions, ni placeholders. Para eso, `ink-300`.
 
 ## 6. Reglas de forma
 
@@ -161,7 +165,7 @@ entre bloques. Las tarjetas usan `p-4`, las superficies `p-5`.
 | Relleno de boton principal | `bg-pitch-500` + `text-pitch-950` |
 | Hover del principal | `bg-pitch-400` + `text-pitch-950` |
 | **Acento de la pantalla** (la accion clave) | `bg-hype-400` + `text-hype-950` |
-| **Estado en vivo** | `text-hype-400` o `bg-hype-400/15 text-hype-400` |
+| **Estado en vivo** (texto, borde, tinte, punto) | `text-hype-300`, `border-hype-300/30`, `bg-hype-300/15`, `bg-hype-300` |
 | Color de un equipo | `identityOf(nombre)` o `colorHex` del backend |
 | Texto normal | `text-ink-100` / `text-ink-200` |
 | Texto atenuado | `text-ink-300` |
@@ -200,5 +204,5 @@ sistema tiene que servir a las tres:
 - **Mesa tecnica** (tablet, a oscuras, de pie, sin cobertura): contraste maximo, botones
   enormes, nada que dependa del color solo, todo el estado visible de un vistazo.
 
-En la mesa, el `hype-400` con el punto `LiveDot` es la senal de "esto esta en vivo": no hay
-otro lugar donde se use ese brillo.
+En la mesa, el `hype-300` con el punto `LiveDot` es la senal de "esto esta en vivo": no hay
+otro lugar donde se use ese azul.

@@ -48,7 +48,7 @@ export type BadgeTone = 'neutral' | 'brand' | 'hype' | 'amber' | 'rose' | 'sky' 
 const TONES: Record<BadgeTone, string> = {
   neutral: 'bg-pitch-700/60 text-ink-200 border-pitch-600',
   brand: 'bg-pitch-500/15 text-pitch-300 border-pitch-500/40',
-  hype: 'bg-hype-400/15 text-hype-400 border-hype-400/40',
+  hype: 'bg-hype-300/15 text-hype-300 border-hype-300/40',
   amber: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
   rose: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
   sky: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
@@ -94,7 +94,7 @@ export function LiveDot({ className }: { className?: string }) {
   return (
     <span
       aria-hidden
-      className={cn('inline-block h-2 w-2 shrink-0 rounded-full bg-hype-400', className)}
+      className={cn('inline-block h-2 w-2 shrink-0 rounded-full bg-hype-300', className)}
     />
   );
 }
@@ -104,7 +104,7 @@ export function LivePill({ label = 'En vivo', className }: { label?: string; cla
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 text-xs font-semibold text-hype-400',
+        'inline-flex items-center gap-1.5 text-xs font-semibold text-hype-300',
         className,
       )}
     >
@@ -181,7 +181,7 @@ export function Stat({
       <p
         className={cn(
           'tabular font-display text-2xl font-semibold leading-none',
-          tone === 'hype' ? 'text-hype-400' : 'text-ink-100',
+          tone === 'hype' ? 'text-hype-300' : 'text-ink-100',
         )}
       >
         {value}

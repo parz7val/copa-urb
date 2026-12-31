@@ -57,7 +57,7 @@ function BottomNav({ items }: { items: NavItem[] }) {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex flex-col items-center gap-1 px-1 py-2.5 text-[11px] font-medium transition-colors',
-                  active ? 'text-hype-400' : 'text-ink-300 hover:text-ink-200',
+                  active ? 'text-hype-300' : 'text-ink-300 hover:text-ink-200',
                 )}
               >
                 {item.icon}

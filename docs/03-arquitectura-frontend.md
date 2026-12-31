@@ -150,7 +150,7 @@ Siguiendo la estrategia del prototipo HTML (`setInterval` de 250 ms aislado):
 
 ## 7. Sistema de Diseno y Ergonomia en Cancha
 
-- **Paleta y Contraste:** fondo oscuro de alto contraste (`pitch-950` `#060b09` a `pitch-900` `#0b1410`) para legibilidad tanto bajo luz nocturna de cancha como en exteriores, con acentos semanticos consistentes:
+- **Paleta y Contraste:** fondo oscuro de alto contraste (`pitch-950` `#000000` a `pitch-900` `#0b0d0c`) con ash-grey `#9fb8ad` como marca y azul egipcio `#0a369d` como acento para legibilidad tanto bajo luz nocturna de cancha como en exteriores, con acentos semanticos consistentes:
   - `emerald`: en vivo, goles, acciones confirmadas.
   - `amber`: reloj, alertas de faltas cercanas al limite, tarjetas amarillas.
   - `rose`: tiro libre sin barrera, tarjetas rojas, suspensiones, bloqueo de inscripcion.

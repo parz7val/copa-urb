@@ -21,21 +21,21 @@
             // Mismos tokens que frontend/src/index.css — ver
             // .claude/skills/guia-visual/SKILL.md
             pitch: {
-              950: '#060b09',
-              900: '#0b1410',
-              850: '#0f1a15',
-              800: '#14231c',
-              700: '#1b2f26',
-              600: '#36393b',
-              500: '#62a87c',
-              400: '#7ee081',
-              300: '#a6e5a8',
+              950: '#000000',
+              900: '#0b0d0c',
+              850: '#121514',
+              800: '#181c1a',
+              700: '#232926',
+              600: '#3b423f',
+              500: '#9fb8ad',
+              400: '#b9cec5',
+              300: '#d3e2dc',
             },
             ink: {
-              100: '#e5e1ee',
-              200: '#b3aec0',
-              300: '#857f91',
-              400: '#635d70',
+              100: '#e6e8e6',
+              200: '#ced0ce',
+              300: '#959995',
+              400: '#666b67',
             }
           }
         }
@@ -45,12 +45,12 @@
   <style>
     /* Personalización sutil de scrollbars y efectos visuales */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b1410; }
-    ::-webkit-scrollbar-thumb { background: #1b2f26; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #62a87c; }
+    ::-webkit-scrollbar-track { background: #0b0d0c; }
+    ::-webkit-scrollbar-thumb { background: #232926; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9fb8ad; }
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 12px rgba(126, 224, 129, 0.25); }
-      50% { box-shadow: 0 0 22px rgba(126, 224, 129, 0.55); }
+      0%, 100% { box-shadow: 0 0 12px rgba(185, 206, 197, 0.25); }
+      50% { box-shadow: 0 0 22px rgba(185, 206, 197, 0.55); }
     }
     .live-glow { animation: pulseGlow 2.2s infinite; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -760,7 +760,7 @@
             id: 't_olivos',
             name: 'Los Olivos FC',
             urbanization: 'Urb. Los Olivos',
-            color: '#62a87c',
+            color: '#9fb8ad',
             captainName: 'Carlos Méndez',
             players: [
               { id: 'p_oli_1', name: 'Andrés Salazar', number: 1, isGoalkeeper: true, isCaptain: false },
@@ -1616,7 +1616,7 @@
         id: newTeamId,
         name: teamName,
         urbanization: invite.urbanization,
-        color: colorInput.value || '#62a87c',
+        color: colorInput.value || '#9fb8ad',
         captainName: capName,
         players: [
           {
@@ -1882,7 +1882,7 @@
         <div class="grid grid-cols-3 items-center gap-2 text-center">
           <!-- Local -->
           <div class="space-y-1.5">
-            <div class="w-11 h-11 mx-auto rounded-2xl flex items-center justify-center font-black text-pitch-950 text-sm" style="background:${home?.color || '#62a87c'}">${home?.name.slice(0,2).toUpperCase()}</div>
+            <div class="w-11 h-11 mx-auto rounded-2xl flex items-center justify-center font-black text-pitch-950 text-sm" style="background:${home?.color || '#9fb8ad'}">${home?.name.slice(0,2).toUpperCase()}</div>
             <h3 class="text-sm sm:text-lg font-extrabold text-white truncate">${home?.name}</h3>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${homeFreeKickAlert ? 'bg-rose-500 text-white animate-pulse' : 'bg-pitch-950 text-ink-200 border border-pitch-800'}">
               Faltas: ${match.fouls.home} / ${foulLimit}

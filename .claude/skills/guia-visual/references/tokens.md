@@ -18,29 +18,30 @@ Tailwind v4 es *config-first*: no hay `tailwind.config.js`. Todo se declara en
 @import 'tailwindcss';
 
 @theme {
-  /* --- Marca: los cuatro colores de la paleta Coolors --- */
-  --color-pitch-600: #36393b;  /* gris pizarra  · borde estandar */
-  --color-pitch-500: #62a87c;  /* verde salvia  · relleno de marca */
-  --color-pitch-400: #7ee081;  /* verde vivo    · acento de marca */
-  --color-pitch-300: #a6e5a8;  /* verde claro  · texto de acento */
+  /* --- Marca: ash-grey y sus claros --- */
+  --color-pitch-600: #3b423f;  /* neutro        · borde estandar */
+  --color-pitch-500: #9fb8ad;  /* ash-grey      · relleno de marca */
+  --color-pitch-400: #b9cec5;  /* ash claro     · hover / exito */
+  --color-pitch-300: #d3e2dc;  /* ash mas claro · texto de acento */
 
-  /* --- Superficies: casi negro con matiz verde, para luz nocturna --- */
-  --color-pitch-950: #060b09;  /* fondo de pagina */
-  --color-pitch-900: #0b1410;  /* fondo de app */
-  --color-pitch-850: #0f1a15;  /* superficie elevada */
-  --color-pitch-800: #14231c;  /* tarjeta */
-  --color-pitch-700: #1b2f26;  /* hover / borde fuerte */
+  /* --- Superficies: negro y grises neutros, para luz nocturna --- */
+  --color-pitch-950: #000000;  /* negro · fondo de pagina */
+  --color-pitch-900: #0b0d0c;  /* fondo de app */
+  --color-pitch-850: #121514;  /* superficie elevada */
+  --color-pitch-800: #181c1a;  /* tarjeta */
+  --color-pitch-700: #232926;  /* hover / borde fuerte */
 
-  /* --- Texto: derivaciones del marfil de la marca --- */
-  --color-ink-100: #e5e1ee;  /* principal  */
-  --color-ink-200: #b3aec0;  /* secundario */
-  --color-ink-300: #857f91;  /* terciario / muted */
-  --color-ink-400: #635d70;  /* deshabilitado / decorativo */
+  /* --- Texto: derivaciones de alabaster-grey y dust-grey --- */
+  --color-ink-100: #e6e8e6;  /* alabaster-grey · principal */
+  --color-ink-200: #ced0ce;  /* dust-grey      · secundario */
+  --color-ink-300: #959995;  /* terciario / muted */
+  --color-ink-400: #666b67;  /* deshabilitado / decorativo */
 
-  /* --- Acento hype (Onefootball): el acento, usado con tiento --- */
-  --color-hype-400: #e1ff57;  /* en vivo, foco, la accion clave */
-  --color-hype-500: #c9e63c;  /* hover del acento */
-  --color-hype-950: #0a0f04;  /* tinta sobre hype-400 */
+  /* --- Acento: egyptian-blue, el resalte escaso --- */
+  --color-hype-400: #0a369d;  /* azul egipcio · relleno: boton, en vivo, foco */
+  --color-hype-500: #1247c4;  /* hover del relleno */
+  --color-hype-300: #8fb1ff;  /* texto, bordes, tintes y puntos sobre oscuro */
+  --color-hype-950: #e6e8e6;  /* alabaster · tinta sobre hype-400 */
 
   /* --- Identidad: paleta hype secundaria de Onefootball --- */
   --color-id-pink: #ff10b8;      --color-id-pink-ink: #ff7ad9;
@@ -55,40 +56,51 @@ Tailwind v4 es *config-first*: no hay `tailwind.config.js`. Todo se declara en
 }
 ```
 
-### Que cambio respecto al tema anterior
+### Cambio de paleta (2026-12-31) — de verdes a ash-grey + azul egipcio
 
 | Token | Antes | Ahora | Impacto |
 | :--- | :--- | :--- | :--- |
-| `pitch-600` | `#274235` | `#36393b` | 61 usos como borde: de verde-gris a pizarra. Es el cambio visible del sistema. |
-| `pitch-500` | `#3a5a49` | `#62a87c` | 3 usos (`hover:border-pitch-500`): el hover pasa a marcar acento de marca. |
-| `pitch-400` | — | `#7ee081` | Nuevo. Sustituye a `emerald-400`. |
-| `pitch-300` | — | `#a6e5a8` | Nuevo. Sustituye a `emerald-300` / `emerald-200`. |
-| `ink-100..400` | — | `#e5e1ee` … | Nuevo. Sustituyen a `slate-100/200/300/400/500/600/50`. |
-| `hype-400/500/950` | — | `#e1ff57` … | Nuevo (2026-12-31). El acento de Onefootball: en vivo, foco y una sola accion por pantalla. |
-| `id-pink/orange/blue/purple` | — | `#ff10b8` … | Nuevo (2026-12-31). Color de identidad de un equipo, al estilo del color de camiseta de Onefootball. |
+| `pitch-950..700` | verdes casi negros | `#000000` … `#232926` | Superficies neutras derivadas del negro. |
+| `pitch-600` | `#36393b` | `#3b423f` | Borde estandar neutro. |
+| `pitch-500` | `#62a87c` | `#9fb8ad` | Ash-grey: relleno de marca. |
+| `pitch-400` | `#7ee081` | `#b9cec5` | Ash claro: hover del principal y exito. |
+| `pitch-300` | `#a6e5a8` | `#d3e2dc` | Texto de acento. |
+| `ink-100..400` | marfil lavanda / grises violetas | `#e6e8e6`, `#ced0ce`, `#959995`, `#666b67` | Alabaster-grey, dust-grey y derivados. |
+| `hype-400` | `#e1ff57` | `#0a369d` | Egyptian-blue: relleno del acento. |
+| `hype-500` | `#c9e63c` | `#1247c4` | Hover del relleno. |
+| `hype-300` | — | `#8fb1ff` | Nuevo: texto, bordes, tintes, LiveDot y subrayado del acento sobre oscuro. |
+| `hype-950` | `#0a0f04` | `#e6e8e6` | Alabaster: tinta sobre `hype-400`. |
+| `id-pink/orange/blue/purple` | sin cambios | `#ff10b8` … | Color de identidad de un equipo. |
 
-`pitch-950/900/850/800/700` conservan su valor: ya eran coherentes con el tono del producto.
+En componentes, `text-hype-400` → `text-hype-300`, los tintes/bordes `hype-400/N` →
+`hype-300/N` y los indicadores solidos (`LiveDot`, subrayado de pestana) → `bg-hype-300`.
+El `bg-hype-400` con `text-hype-950` se mantiene para el boton de acento.
 
 ### Luminancias (WCAG) — el ramp tiene que seguir siendo monótono
 
 | Token | L | | Token | L |
 | :--- | ---: | --- | :--- | ---: |
-| `pitch-950` | 0.0030 | | `pitch-400` | 0.5934 |
-| `pitch-900` | 0.0061 | | `pitch-300` | 0.6698 |
-| `pitch-850` | 0.0090 | | `ink-400` | 0.1167 |
-| `pitch-800` | 0.0143 | | `ink-300` | 0.2221 |
-| `pitch-700` | 0.0241 | | `ink-200` | 0.4366 |
-| `pitch-600` | 0.0403 | | `ink-100` | 0.7669 |
-| `pitch-500` | 0.3207 | | | |
+| `pitch-950` | 0.0000 | | `pitch-400` | 0.5849 |
+| `pitch-900` | 0.0039 | | `pitch-300` | 0.7341 |
+| `pitch-850` | 0.0072 | | `ink-400` | 0.1432 |
+| `pitch-800` | 0.0110 | | `ink-300` | 0.3134 |
+| `pitch-700` | 0.0208 | | `ink-200` | 0.6269 |
+| `pitch-600` | 0.0519 | | `ink-100` | 0.8025 |
+| `pitch-500` | 0.4467 | | `hype-300` | 0.4450 |
+| `hype-400` | 0.0514 | | `hype-950` | 0.8025 |
 
 ## 3. Como se cambia la paleta (el camino barato)
 
 Cambiar un color son **tres lineas** en `frontend/src/index.css` y nada mas:
 
 ```css
-/* De sage a un azul de marca, por ejemplo */
---color-pitch-500: #4f8fd0;   /* nuevo color de marca */
+/* Cambiar el relleno de marca */
+--color-pitch-500: #9fb8ad;   /* nuevo color de marca */
 ```
+
+Si se cambia el acento (`hype-400`), revisar tambien `hype-300` (tinte claro para texto
+y bordes sobre oscuro), `hype-500` (hover del relleno) y `hype-950` (tinta sobre el
+relleno), y mantener los contrastes de `references/paleta.md`.
 
 Despues:
 
@@ -112,9 +124,10 @@ mismos valores:
 
 ```js
 colors: {
-  pitch: { 950:'#060b09', 900:'#0b1410', 850:'#0f1a15', 800:'#14231c', 700:'#1b2f26',
-           600:'#36393b', 500:'#62a87c', 400:'#7ee081', 300:'#a6e5a8' },
-  ink:  { 100:'#e5e1ee', 200:'#b3aec0', 300:'#857f91', 400:'#635d70' },
+  pitch: { 950:'#000000', 900:'#0b0d0c', 850:'#121514', 800:'#181c1a', 700:'#232926',
+           600:'#3b423f', 500:'#9fb8ad', 400:'#b9cec5', 300:'#d3e2dc' },
+  ink:   { 100:'#e6e8e6', 200:'#ced0ce', 300:'#959995', 400:'#666b67' },
+  hype:  { 400:'#0a369d', 500:'#1247c4', 300:'#8fb1ff', 950:'#e6e8e6' },
 }
 ```
 
@@ -237,7 +250,7 @@ grep -n "outline" frontend/src/index.css
 
 # 4. Compila, pasa los tests y el CSS emitido lleva los tokens
 cd frontend && npx tsc -b && npm test && npm run build
-grep -oE '\-\-color-(pitch|ink)-[0-9]+: ?#[0-9a-f]{6}' dist/assets/index-*.css | sort -u
+grep -oE '\-\-color-(pitch|ink|hype)-[0-9]+: ?#[0-9a-f]{6}' dist/assets/index-*.css | sort -u
 ```
 
 > `npm run typecheck` esta roto de origen: el flag `--noEmit false` choca con
