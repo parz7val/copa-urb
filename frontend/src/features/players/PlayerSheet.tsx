@@ -64,7 +64,7 @@ export function PlayerSheet({
           </span>
 
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg leading-tight font-semibold text-ink-100">
+            <h2 className="font-display text-xl leading-tight font-semibold text-ink-100">
               {player.fullName}
             </h2>
             <p className="mt-0.5 text-xs text-ink-300">{player.teamName}</p>
@@ -100,7 +100,7 @@ export function PlayerSheet({
 
         {/* Lo reportado en los partidos */}
         <section className="mt-5">
-          <h3 className="text-xs font-semibold tracking-wide text-ink-300 uppercase">
+          <h3 className="font-display text-lg font-semibold text-ink-100">
             Reportado en los partidos
           </h3>
 
@@ -137,7 +137,7 @@ export function PlayerSheet({
                     {r.events.map((e) => (
                       <EventChip key={e.id} event={e} />
                     ))}
-                    {r.isMvp ? <Badge tone="purple">MVP del partido</Badge> : null}
+                    {r.isMvp ? <Badge tone="hype">MVP del partido</Badge> : null}
                   </div>
                 </li>
               ))}
@@ -184,7 +184,7 @@ function StatTile({
         ) : null}
         {label}
       </dt>
-      <dd className="tabular mt-0.5 text-2xl font-semibold text-ink-100">{value}</dd>
+      <dd className="tabular mt-0.5 font-display text-2xl font-semibold text-ink-100">{value}</dd>
     </div>
   );
 }

@@ -150,7 +150,7 @@ export function LoginPage() {
                   className="h-11 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
                 />
               </Field>
-              <Button type="submit" variant="primary" size="lg" block disabled={loading}>
+              <Button type="submit" variant="accent" size="lg" block disabled={loading}>
                 <KeyRound className="h-4 w-4" />
                 {loading ? 'Entrando...' : 'Entrar'}
               </Button>
@@ -174,7 +174,7 @@ export function LoginPage() {
                   className="h-11 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
                 />
               </Field>
-              <Button type="submit" variant="primary" size="lg" block disabled={loading}>
+              <Button type="submit" variant="accent" size="lg" block disabled={loading}>
                 <KeyRound className="h-4 w-4" />
                 {loading ? 'Entrando...' : 'Entrar como capitan'}
               </Button>
@@ -231,7 +231,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-medium text-ink-300">{label}</span>
+      <span className="mb-1 block text-xs font-medium text-ink-200">{label}</span>
       {children}
       {error ? <span className="mt-1 block text-[11px] text-rose-300">{error}</span> : null}
     </label>

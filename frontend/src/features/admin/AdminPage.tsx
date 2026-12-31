@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarRange, FileText, Settings, Ticket } from 'lucide-react';
 
 import { AppHeader, PageContainer } from '@/app/AppHeader';
 import { listAdminTournaments } from '@/shared/api/admin';
@@ -15,14 +14,19 @@ import { cn } from '@/shared/utils/cn';
 
 type AdminTab = 'general' | 'invitaciones' | 'fixture' | 'noticias';
 
-const TABS: { key: AdminTab; label: string; icon: React.ReactNode }[] = [
-  { key: 'general', label: 'General', icon: <Settings className="h-4 w-4" /> },
-  { key: 'invitaciones', label: 'Invitaciones', icon: <Ticket className="h-4 w-4" /> },
-  { key: 'fixture', label: 'Fixture', icon: <CalendarRange className="h-4 w-4" /> },
-  { key: 'noticias', label: 'Noticias', icon: <FileText className="h-4 w-4" /> },
+const TABS: { key: AdminTab; label: string }[] = [
+  { key: 'general', label: 'General' },
+  { key: 'invitaciones', label: 'Invitaciones' },
+  { key: 'fixture', label: 'Fixture' },
+  { key: 'noticias', label: 'Noticias' },
 ];
 
-/** Panel de administracion del torneo. */
+/**
+ * Panel de administracion del torneo.
+ *
+ * Una sola tira de pestanas y una sola accion acentuada por pestana: el
+ * resto son formularios y listas que se leen de un vistazo.
+ */
 export function AdminPage() {
   const { slug = '' } = useParams();
   const [tab, setTab] = useState<AdminTab>('general');
@@ -38,31 +42,38 @@ export function AdminPage() {
     <>
       <AppHeader />
       <PageContainer>
-        <SmartBack to={`/${slug}`} label="Volver al torneo" className="mb-3 text-xs text-ink-300 hover:text-ink-200" />
+        <SmartBack
+          to={`/${slug}`}
+          label="Volver al torneo"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-300 transition-colors hover:text-ink-200"
+        />
 
-        <header className="mb-4">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-100">
-            Administracion · {tournament?.name ?? slug}
-          </h1>
+        <header className="mb-6">
+          <h1 className="display text-3xl font-semibold text-ink-100">Administracion</h1>
+          <p className="mt-1.5 text-sm text-ink-300">{tournament?.name ?? slug}</p>
         </header>
 
-        <nav className="mb-5 flex flex-wrap gap-1 rounded-xl border border-pitch-700 bg-pitch-900 p-1">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setTab(t.key)}
-              className={cn(
-                'flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors sm:text-sm',
-                tab === t.key
-                  ? 'bg-pitch-700 text-ink-100'
-                  : 'text-ink-300 hover:bg-pitch-800 hover:text-ink-200',
-              )}
-            >
-              {t.icon}
-              {t.label}
-            </button>
-          ))}
+        <nav aria-label="Secciones del panel" className="mb-6 flex gap-6 overflow-x-auto border-b border-pitch-700">
+          {TABS.map((t) => {
+            const active = tab === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setTab(t.key)}
+                aria-current={active ? 'true' : undefined}
+                className={cn(
+                  'relative shrink-0 pb-3 text-sm font-medium transition-colors',
+                  active ? 'text-ink-100' : 'text-ink-300 hover:text-ink-200',
+                )}
+              >
+                {t.label}
+                {active ? (
+                  <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-hype-400" />
+                ) : null}
+              </button>
+            );
+          })}
         </nav>
 
         {tournaments.isLoading ? (

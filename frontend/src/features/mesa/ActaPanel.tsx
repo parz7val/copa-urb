@@ -5,11 +5,11 @@ import { EVENT_LABEL } from '@/features/mesa/acta';
 import { Badge } from '@/shared/ui/Primitives';
 import { cn } from '@/shared/utils/cn';
 
-const EVENT_STYLE: Record<string, string> = {
-  GOAL: 'border-pitch-500/40 bg-pitch-500/10 text-pitch-300',
-  FOUL: 'border-amber-500/40 bg-amber-500/10 text-amber-100',
-  YELLOW: 'border-amber-400/50 bg-amber-400/10 text-amber-100',
-  RED: 'border-rose-500/50 bg-rose-500/10 text-rose-100',
+const EVENT_TONE: Record<string, 'brand' | 'neutral' | 'amber' | 'rose'> = {
+  GOAL: 'brand',
+  FOUL: 'neutral',
+  YELLOW: 'amber',
+  RED: 'rose',
 };
 
 /**
@@ -29,7 +29,7 @@ export function ActaPanel({ disabled }: { disabled?: boolean }) {
 
   if (acta.length === 0) {
     return (
-      <p className="px-3 py-6 text-center text-xs text-ink-300">
+      <p className="px-3 py-8 text-center text-sm text-ink-300">
         Todavia no hay eventos en el acta.
       </p>
     );
@@ -41,25 +41,22 @@ export function ActaPanel({ disabled }: { disabled?: boolean }) {
         <li
           key={e.id}
           className={cn(
-            'flex items-center gap-2 px-3 py-2',
+            'flex items-center gap-3 px-1 py-2.5',
             e.voidedAtUtc && 'opacity-60',
           )}
         >
-          <span className="tabular w-9 shrink-0 text-xs font-semibold text-ink-300">
+          <span className="tabular w-10 shrink-0 text-sm text-ink-300">
             {e.matchMinute}'
           </span>
 
-          <span
-            className={cn(
-              'shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold uppercase',
-              EVENT_STYLE[e.eventType] ?? 'border-pitch-600 bg-pitch-800 text-ink-200',
-              e.voidedAtUtc && 'line-through',
-            )}
+          <Badge
+            tone={EVENT_TONE[e.eventType] ?? 'neutral'}
+            className={cn(e.voidedAtUtc && 'line-through')}
           >
             {EVENT_LABEL[e.eventType] ?? e.eventType}
-          </span>
+          </Badge>
 
-          <span className="min-w-0 flex-1 truncate text-xs text-ink-200">
+          <span className="min-w-0 flex-1 truncate text-sm text-ink-200">
             {e.teamName}
             {e.playerId ? ` · ${playerName(e.playerId) ?? 'Jugador'}` : ''}
           </span>

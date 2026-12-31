@@ -16,6 +16,8 @@
     "icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.2",
     "@hookform/resolvers": "^3.9.1",
     "@tanstack/react-query": "^5.62.7",
     "clsx": "^2.1.1",

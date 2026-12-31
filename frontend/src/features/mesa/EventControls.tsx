@@ -3,6 +3,7 @@ import { CircleDot, Goal, Square, Triangle } from 'lucide-react';
 import { useMesaStore } from '@/features/mesa/store';
 import { useLocalSnapshot } from '@/features/mesa/useMesaView';
 import { Button } from '@/shared/ui/Button';
+import { Crest } from '@/shared/ui/Crest';
 import { Modal } from '@/shared/ui/Modal';
 import { useToasts } from '@/shared/ui/Toast';
 import type { MatchEventType } from '@/shared/api/types';
@@ -18,6 +19,10 @@ interface PendingEvent {
  *
  * Registrar un gol son exactamente dos toques: `+ GOL` y el dorsal. Las
  * tarjetas exigen jugador; el gol y la falta son opcionales.
+ *
+ * Cada equipo tiene su panel y sus cuatro botones; el color nunca
+ * sustituye a la palabra, asi que el operador lee la accion sin mirar el
+ * icono.
  */
 export function EventControls({ disabled }: { disabled?: boolean }) {
   const snapshot = useLocalSnapshot();
@@ -55,7 +60,7 @@ export function EventControls({ disabled }: { disabled?: boolean }) {
       <TeamEvents
         side="home"
         title={homeName}
-        subtitle="LOCAL"
+        subtitle="Local"
         disabled={disabled || finished}
         onGoal={() => ask('GOAL', snapshot.homeTeamId, homeName)}
         onFoul={() => ask('FOUL', snapshot.homeTeamId, homeName)}
@@ -66,7 +71,7 @@ export function EventControls({ disabled }: { disabled?: boolean }) {
       <TeamEvents
         side="away"
         title={awayName}
-        subtitle="VISITANTE"
+        subtitle="Visitante"
         disabled={disabled || finished}
         onGoal={() => ask('GOAL', snapshot.awayTeamId, awayName)}
         onFoul={() => ask('FOUL', snapshot.awayTeamId, awayName)}
@@ -103,45 +108,48 @@ function TeamEvents({
   onRed: () => void;
 }) {
   return (
-    <div className="rounded-2xl border border-pitch-700 bg-pitch-900 p-3">
-      <div className="mb-3">
-        <p className="text-[11px] tracking-wide text-ink-300">{subtitle}</p>
-        <p className="truncate text-sm font-semibold text-ink-100">{title}</p>
+    <div className="rounded-2xl border border-pitch-700 bg-pitch-850 p-4">
+      <div className="mb-4 flex items-center gap-2">
+        <Crest name={title} size="sm" />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-ink-100">{title}</p>
+          <p className="text-xs text-ink-300">{subtitle}</p>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
         <Button
-          size="xl"
+          size="lg"
           variant="primary"
           disabled={disabled}
           onClick={onGoal}
-          icon={<Goal className="h-6 w-6" />}
+          icon={<Goal className="h-5 w-5" />}
           data-testid={`goal-${side}`}
         >
           + GOL
         </Button>
         <Button
-          size="xl"
-          variant="warning"
+          size="lg"
+          variant="secondary"
           disabled={disabled}
           onClick={onFoul}
-          icon={<CircleDot className="h-6 w-6" />}
+          icon={<CircleDot className="h-5 w-5" />}
           data-testid={`foul-${side}`}
         >
           + FALTA
         </Button>
         <Button
-          size="xl"
-          variant="warning"
+          size="lg"
+          variant="secondary"
           disabled={disabled}
           onClick={onYellow}
-          icon={<Square className="h-5 w-5" />}
+          icon={<Square className="h-5 w-5 text-amber-400" />}
           data-testid={`yellow-${side}`}
         >
           AMARILLA
         </Button>
         <Button
-          size="xl"
+          size="lg"
           variant="danger"
           disabled={disabled}
           onClick={onRed}
@@ -201,13 +209,13 @@ function PlayerPicker({
             type="button"
             data-testid={`dorsal-${p.jerseyNumber}`}
             onClick={() => onConfirm(p.playerId)}
-            className="tabular flex h-14 flex-col items-center justify-center rounded-xl border border-pitch-600 bg-pitch-850 text-base font-bold text-ink-100 transition-colors hover:border-pitch-500 hover:text-pitch-300"
+            className="tabular flex h-16 flex-col items-center justify-center rounded-xl border border-pitch-600 bg-pitch-850 text-lg font-bold text-ink-100 transition-colors hover:border-pitch-500 hover:text-pitch-300"
           >
             {p.jerseyNumber}
           </button>
         ))}
         {roster.length === 0 ? (
-          <p className="col-span-full py-4 text-center text-xs text-ink-300">
+          <p className="col-span-full py-4 text-center text-sm text-ink-300">
             No hay plantilla cargada para este equipo.
           </p>
         ) : null}

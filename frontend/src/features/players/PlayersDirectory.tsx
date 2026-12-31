@@ -2,15 +2,16 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Search, ShieldAlert } from 'lucide-react';
 import { getPlayers, getSchedule } from '@/shared/api/public';
-import { Badge, EmptyState, Skeleton } from '@/shared/ui/Primitives';
+import { EmptyState, Skeleton } from '@/shared/ui/Primitives';
+import { Crest } from '@/shared/ui/Crest';
 import { cn } from '@/shared/utils/cn';
 
 /**
  * Directorio oficial de jugadores.
  *
  * Busqueda por nombre o dorsal y filtro por equipo. El estado
- * disciplinario (`isSuspended`) se destaca visualmente: un jugador
- * suspendido no puede jugar.
+ * disciplinario (`isSuspended`) se destaca con un aviso escrito, no solo
+ * con color.
  */
 export function PlayersDirectory({ slug }: { slug: string }) {
   const [search, setSearch] = useState('');
@@ -50,79 +51,71 @@ export function PlayersDirectory({ slug }: { slug: string }) {
     <div>
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <label className="relative flex-1">
+          <span className="sr-only">Buscar jugador</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-300" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nombre o dorsal"
-            className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-900 pr-3 pl-9 text-sm text-ink-100 placeholder:text-ink-300 focus:border-pitch-500 focus:outline-none"
+            className="h-11 w-full rounded-lg border border-pitch-600 bg-pitch-900 pr-3 pl-9 text-sm text-ink-100 placeholder:text-ink-300 focus:border-pitch-500 focus:outline-none"
           />
         </label>
-        <select
-          value={teamId}
-          onChange={(e) => setTeamId(e.target.value)}
-          className="h-10 rounded-lg border border-pitch-600 bg-pitch-900 px-3 text-sm text-ink-200 focus:border-pitch-500 focus:outline-none"
-        >
-          <option value="">Todos los equipos</option>
-          {teams.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </select>
+        <label>
+          <span className="sr-only">Filtrar por equipo</span>
+          <select
+            value={teamId}
+            onChange={(e) => setTeamId(e.target.value)}
+            className="h-11 w-full rounded-lg border border-pitch-600 bg-pitch-900 px-3 text-sm text-ink-200 focus:border-pitch-500 focus:outline-none"
+          >
+            <option value="">Todos los equipos</option>
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {players.isLoading ? (
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
+        <div className="space-y-2">
+          <Skeleton className="h-14" />
+          <Skeleton className="h-14" />
+          <Skeleton className="h-14" />
         </div>
       ) : list.length === 0 ? (
         <EmptyState title="Ningun jugador coincide con el filtro" />
       ) : (
         <>
-          <p className="mb-3 text-xs text-ink-300">
+          <p className="mb-2 text-xs text-ink-300">
             {total} jugador{total === 1 ? '' : 'es'} en el directorio
           </p>
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="divide-y divide-pitch-800 border-y border-pitch-800">
             {list.map((p) => (
-              <li key={p.playerId}>
-                <div
-                  className={cn(
-                    'rounded-xl border p-3 transition-colors',
-                    p.isSuspended
-                      ? 'border-rose-500/50 bg-rose-500/5'
-                      : 'border-pitch-700 bg-pitch-900 hover:border-pitch-600',
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-ink-100">{p.fullName}</p>
-                      <p className="truncate text-xs text-ink-300">{p.teamName}</p>
-                    </div>
-                    <span className="tabular grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-pitch-700 text-sm font-bold text-ink-200">
-                      {p.jerseyNumber}
-                    </span>
-                  </div>
+              <li key={p.playerId} className="flex items-center gap-3 py-3">
+                <Crest name={p.teamName} size="md" />
 
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {p.isCaptain ? <Badge tone="sky">Capitan</Badge> : null}
-                    {p.isGoalkeeper ? <Badge tone="neutral">Portero</Badge> : null}
-                    {p.isSuspended ? (
-                      <Badge tone="rose">
-                        <ShieldAlert className="h-3 w-3" /> Suspendido
-                      </Badge>
-                    ) : null}
-                  </div>
-
-                  <dl className="mt-3 grid grid-cols-4 gap-1 text-center">
-                    <Stat label="PJ" value={p.matchesPlayed} />
-                    <Stat label="GOL" value={p.goals} />
-                    <Stat label="AMA" value={p.yellowCards} tone="amber" />
-                    <Stat label="ROJ" value={p.redCards} tone="rose" />
-                  </dl>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-ink-100">{p.fullName}</p>
+                  <p className="truncate text-xs text-ink-300">{p.teamName}</p>
+                  {p.isSuspended ? (
+                    <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-rose-300">
+                      <ShieldAlert className="h-3 w-3" />
+                      Suspendido
+                    </p>
+                  ) : null}
                 </div>
+
+                <dl className="hidden shrink-0 items-center gap-4 sm:flex">
+                  <Stat label="PJ" value={p.matchesPlayed} />
+                  <Stat label="Goles" value={p.goals} />
+                  <Stat label="Ama" value={p.yellowCards} tone={p.yellowCards > 0 ? 'amber' : undefined} />
+                  <Stat label="Roja" value={p.redCards} tone={p.redCards > 0 ? 'rose' : undefined} />
+                </dl>
+
+                <span className="tabular w-9 shrink-0 text-right font-display text-lg font-semibold text-ink-200">
+                  {p.jerseyNumber}
+                </span>
               </li>
             ))}
           </ul>
@@ -142,13 +135,14 @@ function Stat({
   tone?: 'amber' | 'rose';
 }) {
   return (
-    <div className="rounded-lg bg-pitch-850 py-1.5">
-      <dt className="text-[10px] tracking-wide text-ink-300">{label}</dt>
+    <div className="text-center">
+      <dt className="text-[10px] text-ink-300">{label}</dt>
       <dd
         className={cn(
-          'tabular text-sm font-semibold text-ink-200',
-          tone === 'amber' && value > 0 && 'text-amber-300',
-          tone === 'rose' && value > 0 && 'text-rose-300',
+          'tabular font-display text-base font-semibold',
+          tone === 'amber' && 'text-amber-300',
+          tone === 'rose' && 'text-rose-300',
+          !tone && 'text-ink-200',
         )}
       >
         {value}

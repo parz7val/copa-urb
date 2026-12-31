@@ -1,23 +1,30 @@
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Share2 } from 'lucide-react';
+import { CircleDot, Goal, Square } from 'lucide-react';
 
 import { AppHeader, PageContainer } from '@/app/AppHeader';
 import { getMatchDetail, getPlayers } from '@/shared/api/public';
-import { Badge, Card, CardHeader, EmptyState, LiveDot, Skeleton } from '@/shared/ui/Primitives';
+import type { MatchEventType, PublicMatchEvent } from '@/shared/api/types';
+import { EmptyState, LiveDot, LivePill, Skeleton } from '@/shared/ui/Primitives';
+import { ScoreBoard } from '@/shared/ui/ScoreBoard';
 import { SmartBack } from '@/shared/ui/SmartBack';
 import { LiveClockDisplay } from '@/shared/ui/LiveClockDisplay';
 import { useClockSkew } from '@/shared/store/clock';
 import { usePublicLiveUpdates } from '@/features/public/useLiveSocket';
-import { formatDateTime, matchStatusLabel } from '@/shared/utils/format';
-import { EVENT_LABEL } from '@/features/mesa/acta';
-import { cn } from '@/shared/utils/cn';
+import { formatDateTime } from '@/shared/utils/format';
 
-const EVENT_STYLE: Record<string, string> = {
-  GOAL: 'border-pitch-500/40 bg-pitch-500/10 text-pitch-300',
-  FOUL: 'border-amber-500/40 bg-amber-500/10 text-amber-200',
-  YELLOW: 'border-amber-400/50 bg-amber-400/10 text-amber-200',
-  RED: 'border-rose-500/50 bg-rose-500/10 text-rose-200',
+const EVENT_ICON: Record<MatchEventType, typeof Goal> = {
+  GOAL: Goal,
+  FOUL: CircleDot,
+  YELLOW: Square,
+  RED: Square,
+};
+
+const EVENT_LABEL: Record<MatchEventType, string> = {
+  GOAL: 'Gol',
+  FOUL: 'Falta',
+  YELLOW: 'Tarjeta amarilla',
+  RED: 'Tarjeta roja',
 };
 
 /** Detalle compartible de un partido: marcador, linea de tiempo y MVP. */
@@ -45,20 +52,21 @@ export function MatchDetailPage() {
   const playerName = (id?: string) =>
     id ? players.data?.data.players.find((p) => p.playerId === id)?.fullName : undefined;
 
-  const mvp = playerName(match?.mvpPlayerId);
+  const mvp = match?.mvpPlayerId ? playerName(match.mvpPlayerId) : undefined;
+  const live = match?.status === 'LIVE' || match?.status === 'PAUSED';
 
   return (
     <>
       <AppHeader />
       <PageContainer className="max-w-3xl">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <SmartBack to={`/${slug}`} label="Volver al torneo" />
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <SmartBack to={`/${slug}`} label="Volver al torneo" className="text-xs text-ink-300 hover:text-ink-200" />
           <button
             type="button"
             onClick={() => void navigator.clipboard?.writeText(window.location.href)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-pitch-600 px-3 py-1.5 text-xs text-ink-200 hover:text-ink-100"
           >
-            <Share2 className="h-3.5 w-3.5" /> Compartir
+            Compartir enlace
           </button>
         </div>
 
@@ -67,91 +75,103 @@ export function MatchDetailPage() {
         ) : !match ? (
           <EmptyState title="No encontramos ese partido" hint="El enlace puede haber cambiado." />
         ) : (
-          <div className="space-y-5">
-            <Card>
-              <div className="mb-3 flex items-center justify-between text-xs">
-                <span className="text-ink-300">{formatDateTime(match.scheduledAtUtc)}</span>
-                {match.status === 'LIVE' ? (
-                  <span className="inline-flex items-center gap-1.5 text-pitch-300">
-                    <LiveDot /> EN VIVO
-                  </span>
+          <div className="space-y-8">
+            {/* Marcador */}
+            <section className="rounded-2xl border border-pitch-700 bg-pitch-900 p-5">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <span className="truncate text-xs text-ink-300">{match.phase}</span>
+                {live ? (
+                  <LivePill />
                 ) : (
-                  <Badge tone="neutral">{matchStatusLabel(match.status)}</Badge>
+                  <span className="text-xs text-ink-300">{formatDateTime(match.scheduledAtUtc)}</span>
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0 flex-1 text-right">
-                  <p className="truncate text-lg font-semibold text-ink-100">
-                    {match.homeTeam.name}
+              <ScoreBoard
+                homeName={match.homeTeam.name}
+                awayName={match.awayTeam.name}
+                homeScore={match.homeScore}
+                awayScore={match.awayScore}
+                caption={
+                  live ? (
+                    <LiveClockDisplay
+                      size="md"
+                      clock={{
+                        isRunning: match.clockIsRunning,
+                        accumulatedMs: match.clockAccumulatedMs,
+                        startedAtUtc: match.clockStartedAtUtc,
+                        clockSkewMs: skewMs,
+                      }}
+                    />
+                  ) : undefined
+                }
+              />
+            </section>
+
+            {/* MVP */}
+            {mvp ? (
+              <section className="rounded-2xl border border-hype-400/30 bg-hype-400/5 px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <LiveDot />
+                  <p className="text-sm text-ink-100">
+                    <span className="font-medium text-hype-400">MVP</span> {mvp}
                   </p>
                 </div>
-                <p className="tabular shrink-0 text-4xl font-bold text-ink-100">
-                  {match.homeScore} - {match.awayScore}
-                </p>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg font-semibold text-ink-100">
-                    {match.awayTeam.name}
-                  </p>
-                </div>
-              </div>
+              </section>
+            ) : null}
 
-              <div className="mt-4 flex items-center justify-center gap-3 text-xs text-ink-300">
-                <span>{match.clockPeriod === 2 ? '2° Tiempo' : '1° Tiempo'}</span>
-                <LiveClockDisplay
-                  size="md"
-                  clock={{
-                    isRunning: match.clockIsRunning,
-                    accumulatedMs: match.clockAccumulatedMs,
-                    startedAtUtc: match.clockStartedAtUtc,
-                    clockSkewMs: skewMs,
-                  }}
-                />
-              </div>
-
-              {mvp ? (
-                <p className="mt-4 rounded-lg bg-purple-500/10 px-3 py-2 text-center text-xs text-purple-200">
-                  MVP: <span className="font-semibold">{mvp}</span>
-                </p>
-              ) : null}
-            </Card>
-
-            <Card>
-              <CardHeader title="Linea de tiempo" subtitle={`${events.length} eventos`} />
+            {/* Acta */}
+            <section>
+              <h2 className="display text-xl font-semibold text-ink-100">Acta del partido</h2>
               {events.length === 0 ? (
-                <EmptyState title="Todavia no hay eventos registrados" />
+                <p className="mt-3 text-sm text-ink-300">
+                  Todavia no hay eventos registrados en este partido.
+                </p>
               ) : (
-                <ol className="space-y-2">
+                <ol className="mt-4 divide-y divide-pitch-800 border-y border-pitch-800">
                   {events.map((e) => (
-                    <li
-                      key={e.id}
-                      className={cn(
-                        'flex items-center gap-3 rounded-lg border px-3 py-2',
-                        EVENT_STYLE[e.eventType] ?? 'border-pitch-700 bg-pitch-900 text-ink-200',
-                        // Los eventos anulados se muestran tachados: el
-                        // "Deshacer" deja rastro de auditoria.
-                        e.voidedAtUtc && 'opacity-60 line-through',
-                      )}
-                    >
-                      <span className="tabular w-10 shrink-0 text-xs font-semibold">
-                        {e.matchMinute}'
-                      </span>
-                      <span className="shrink-0 text-xs font-medium uppercase tracking-wide">
-                        {EVENT_LABEL[e.eventType] ?? e.eventType}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-xs">
-                        {e.teamName}
-                        {e.playerId ? ` · ${playerName(e.playerId) ?? 'Jugador'}` : ''}
-                      </span>
-                      {e.voidedAtUtc ? <Badge tone="rose">Anulado</Badge> : null}
-                    </li>
+                    <EventRow key={e.id} event={e} playerName={playerName(e.playerId)} />
                   ))}
                 </ol>
               )}
-            </Card>
+            </section>
           </div>
         )}
       </PageContainer>
     </>
+  );
+}
+
+/** Una linea del acta. */
+function EventRow({ event, playerName }: { event: PublicMatchEvent; playerName?: string }) {
+  const Icon = EVENT_ICON[event.eventType] ?? CircleDot;
+  const voided = Boolean(event.voidedAtUtc);
+
+  const accent =
+    event.eventType === 'GOAL'
+      ? 'text-pitch-300'
+      : event.eventType === 'RED'
+        ? 'text-rose-300'
+        : event.eventType === 'YELLOW'
+          ? 'text-amber-300'
+          : 'text-ink-300';
+
+  return (
+    <li className={`flex items-center gap-3 py-3 ${voided ? 'opacity-50' : ''}`}>
+      <span className={`tabular w-10 shrink-0 text-sm font-medium ${accent}`}>
+        {event.matchMinute}'
+      </span>
+      <Icon className={`h-4 w-4 shrink-0 ${accent}`} aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm text-ink-100">
+          {playerName ?? event.teamName ?? EVENT_LABEL[event.eventType]}
+        </span>
+        <span className="block truncate text-xs text-ink-300">
+          {event.teamName ? `${event.teamName} · ` : ''}
+          {EVENT_LABEL[event.eventType]}
+          {voided ? ' · anulado' : ''}
+        </span>
+      </span>
+    </li>
   );
 }

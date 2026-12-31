@@ -1,4 +1,5 @@
 import type { StandingsResponse } from '@/shared/api/types';
+import { Crest } from '@/shared/ui/Crest';
 import { tiebreakerLabel } from '@/shared/utils/format';
 import { cn } from '@/shared/utils/cn';
 
@@ -21,48 +22,46 @@ export function StandingsTable({ standings }: { standings?: StandingsResponse })
   return (
     <>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[540px] text-sm">
+        <table className="w-full min-w-[420px] text-sm">
           <thead>
-            <tr className="border-b border-pitch-700 text-left text-[11px] uppercase tracking-wide text-ink-300">
-              <th className="py-2 pr-2 font-medium">#</th>
-              <th className="py-2 pr-2 font-medium">Equipo</th>
+            <tr className="border-b border-pitch-700 text-[11px] text-ink-300">
+              <th className="w-8 py-2 pr-2 text-left font-medium">#</th>
+              <th className="py-2 pr-2 text-left font-medium">Equipo</th>
               <th className="py-2 pr-2 text-center font-medium">PJ</th>
               <th className="py-2 pr-2 text-center font-medium">G</th>
               <th className="py-2 pr-2 text-center font-medium">E</th>
               <th className="py-2 pr-2 text-center font-medium">P</th>
-              <th className="py-2 pr-2 text-center font-medium">GF</th>
-              <th className="py-2 pr-2 text-center font-medium">GC</th>
+              <th className="hidden py-2 pr-2 text-center font-medium sm:table-cell">GF</th>
+              <th className="hidden py-2 pr-2 text-center font-medium sm:table-cell">GC</th>
               <th className="py-2 pr-2 text-center font-medium">DG</th>
-              <th className="py-2 pr-2 text-center font-medium">FP</th>
+              <th className="hidden py-2 pr-2 text-center font-medium md:table-cell">FP</th>
               <th className="py-2 text-center font-medium">Pts</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-pitch-800">
             {standings.rows.map((row) => (
-              <tr key={row.teamId} className="hover:bg-pitch-900/60">
+              <tr key={row.teamId} className="transition-colors hover:bg-pitch-850/60">
                 <td className="py-2.5 pr-2">
-                  <span
-                    className={cn(
-                      'tabular inline-grid h-6 w-6 place-items-center rounded-md text-xs font-semibold',
-                      row.position === 1
-                        ? 'bg-amber-500/20 text-amber-300'
-                        : row.position === 2
-                          ? 'bg-pitch-700 text-ink-200'
-                          : row.position === 3
-                            ? 'bg-amber-700/25 text-amber-500'
-                            : 'text-ink-300',
-                    )}
-                  >
+                  <span className="tabular font-display text-base font-semibold text-ink-300">
                     {row.position}
                   </span>
                 </td>
-                <td className="py-2.5 pr-2 font-medium text-ink-100">{row.teamName}</td>
+                <td className="py-2.5 pr-2">
+                  <div className="flex items-center gap-2">
+                    <Crest name={row.teamName} size="sm" />
+                    <span className="truncate font-medium text-ink-100">{row.teamName}</span>
+                  </div>
+                </td>
                 <td className="tabular py-2.5 pr-2 text-center text-ink-200">{row.played}</td>
                 <td className="tabular py-2.5 pr-2 text-center text-ink-200">{row.won}</td>
                 <td className="tabular py-2.5 pr-2 text-center text-ink-200">{row.drawn}</td>
                 <td className="tabular py-2.5 pr-2 text-center text-ink-200">{row.lost}</td>
-                <td className="tabular py-2.5 pr-2 text-center text-ink-200">{row.goalsFor}</td>
-                <td className="tabular py-2.5 pr-2 text-center text-ink-200">{row.goalsAgainst}</td>
+                <td className="tabular hidden py-2.5 pr-2 text-center text-ink-200 sm:table-cell">
+                  {row.goalsFor}
+                </td>
+                <td className="tabular hidden py-2.5 pr-2 text-center text-ink-200 sm:table-cell">
+                  {row.goalsAgainst}
+                </td>
                 <td
                   className={cn(
                     'tabular py-2.5 pr-2 text-center',
@@ -75,8 +74,10 @@ export function StandingsTable({ standings }: { standings?: StandingsResponse })
                 >
                   {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}
                 </td>
-                <td className="tabular py-2.5 pr-2 text-center text-ink-300">{row.fairPlayPoints}</td>
-                <td className="tabular py-2.5 text-center text-base font-bold text-ink-100">
+                <td className="tabular hidden py-2.5 pr-2 text-center text-ink-300 md:table-cell">
+                  {row.fairPlayPoints}
+                </td>
+                <td className="tabular py-2.5 text-center font-display text-lg font-semibold text-ink-100">
                   {row.points}
                 </td>
               </tr>
@@ -85,14 +86,8 @@ export function StandingsTable({ standings }: { standings?: StandingsResponse })
         </table>
       </div>
 
-      <p className="mt-3 text-[11px] text-ink-300">
-        Criterios de desempate, en orden:{' '}
-        {standings.tiebreakers.map((t, i) => (
-          <span key={t}>
-            {i > 0 ? ' → ' : ''}
-            <span className="text-ink-300">{tiebreakerLabel(t)}</span>
-          </span>
-        ))}
+      <p className="mt-3 text-[11px] leading-relaxed text-ink-300">
+        Desempate, en orden: {standings.tiebreakers.map((t) => tiebreakerLabel(t)).join(' · ')}
       </p>
     </>
   );

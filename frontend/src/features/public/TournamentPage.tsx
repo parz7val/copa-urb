@@ -1,33 +1,38 @@
+import { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarDays, Trophy, Users } from 'lucide-react';
 
 import { AppHeader, PageContainer } from '@/app/AppHeader';
 import { getSchedule, getStandings, getTournament, getAwards } from '@/shared/api/public';
-import { Badge, Card, CardHeader, EmptyState, LiveDot, Skeleton } from '@/shared/ui/Primitives';
+import type { PublicMatch } from '@/shared/api/types';
+import { EmptyState, LivePill, Skeleton } from '@/shared/ui/Primitives';
+import { identityOf } from '@/shared/ui/Crest';
 import { SmartBack } from '@/shared/ui/SmartBack';
 import { LiveClockDisplay } from '@/shared/ui/LiveClockDisplay';
+import { Tabs } from '@/shared/ui/Tabs';
+import { ScoreBoard } from '@/shared/ui/ScoreBoard';
 import { StandingsTable } from '@/features/public/StandingsTable';
 import { AwardsPanel } from '@/features/public/AwardsPanel';
 import { PlayersExplorer } from '@/features/players/PlayersExplorer';
 import { MatchRow } from '@/features/public/MatchRow';
 import { usePublicLiveUpdates } from '@/features/public/useLiveSocket';
 import { useClockSkew } from '@/shared/store/clock';
-import { cn } from '@/shared/utils/cn';
 
-type TabKey = 'partidos' | 'tabla' | 'jugadores';
+type TabKey = 'partidos' | 'tabla' | 'planteles' | 'premios';
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: 'partidos', label: 'En Vivo y Partidos' },
-  { key: 'tabla', label: 'Tabla y Premios' },
-  { key: 'jugadores', label: 'Jugadores' },
+  { key: 'partidos', label: 'Partidos' },
+  { key: 'tabla', label: 'Tabla' },
+  { key: 'planteles', label: 'Planteles' },
+  { key: 'premios', label: 'Premios' },
 ];
 
 /**
  * Pagina publica del torneo.
  *
- * Navegacion plana: tres pestanas y un regreso al Home en un toque. El
- * espectador nunca ve controles de mesa ni de administracion.
+ * Cabecera con el color de identidad del torneo, una tira de pestanas y el
+ * contenido de la seccion activa. El espectador nunca ve controles de mesa
+ * ni de administracion.
  */
 export function TournamentPage() {
   const { slug = '' } = useParams();
@@ -49,53 +54,75 @@ export function TournamentPage() {
     refetchInterval: 10_000,
   });
 
+  const id = identityOf(tournament.data?.name ?? slug);
+
   return (
     <>
       <AppHeader />
       <PageContainer>
-        <SmartBack to="/" label="Volver al inicio" className="mb-3 text-xs text-ink-300 hover:text-ink-200" />
+        <SmartBack
+          to="/"
+          label="Volver al inicio"
+          className="mb-4 text-xs text-ink-300 hover:text-ink-200"
+        />
 
-        <header className="mb-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-ink-100">
-              {tournament.data?.name ?? slug}
-            </h1>
-            {tournament.data ? (
-              <Badge tone={tournament.data.status === 'IN_PROGRESS' ? 'brand' : 'sky'}>
-                {tournament.data.status === 'IN_PROGRESS' ? 'En curso' : tournament.data.status}
-              </Badge>
-            ) : null}
+        <header className="mb-6">
+          <div className="flex items-start gap-4">
+            <span className={`mt-1.5 h-12 w-1.5 shrink-0 rounded-full ${id.rail}`} aria-hidden />
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-2xl font-semibold leading-tight break-words text-ink-100 sm:text-3xl">
+                {tournament.data?.name ?? slug}
+              </h1>
+              {tournament.data ? (
+                <p className="mt-1 text-xs text-ink-300">
+                  {tournament.data.status === 'IN_PROGRESS'
+                    ? 'En curso'
+                    : tournament.data.status === 'OPEN'
+                      ? 'Inscripciones abiertas'
+                      : tournament.data.status === 'FINISHED'
+                        ? 'Finalizado'
+                        : 'Borrador'}
+                </p>
+              ) : null}
+            </div>
           </div>
+
           {tournament.data ? (
-            <p className="mt-1 text-xs text-ink-300">
-              {tournament.data.halfDurationMinutes} min por tiempo ·{' '}
-              {tournament.data.timeoutsPerHalf} timeout por equipo ·{' '}
-              {tournament.data.accumulatedFoulsLimit} faltas acumuladas
-            </p>
+            <dl className="mt-5 grid max-w-md grid-cols-1 gap-x-6 gap-y-2 border-t border-pitch-800 pt-4 text-xs sm:grid-cols-2">
+              <div className="flex items-center justify-between">
+                <dt className="text-ink-300">Tiempo por mitad</dt>
+                <dd className="tabular text-ink-100">{tournament.data.halfDurationMinutes} min</dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-ink-300">Timeouts por mitad</dt>
+                <dd className="tabular text-ink-100">{tournament.data.timeoutsPerHalf}</dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-ink-300">Faltas acumuladas</dt>
+                <dd className="tabular text-ink-100">{tournament.data.accumulatedFoulsLimit}</dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-ink-300">Jugadores por equipo</dt>
+                <dd className="tabular text-ink-100">
+                  {tournament.data.minPlayers}-{tournament.data.maxPlayers}
+                </dd>
+              </div>
+            </dl>
           ) : null}
         </header>
 
-        <nav className="mb-5 flex gap-1 rounded-xl border border-pitch-700 bg-pitch-900 p-1">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setParams({ tab: t.key })}
-              className={cn(
-                'flex-1 rounded-lg px-3 py-2 text-xs font-medium transition-colors sm:text-sm',
-                tab === t.key
-                  ? 'bg-pitch-700 text-ink-100'
-                  : 'text-ink-300 hover:bg-pitch-800 hover:text-ink-200',
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>
+        <Tabs
+          items={TABS}
+          value={tab}
+          onChange={(key) => setParams({ tab: key })}
+          ariaLabel="Secciones del torneo"
+          className="mb-6"
+        />
 
         {tab === 'partidos' ? <MatchesTab slug={slug} schedule={schedule} /> : null}
         {tab === 'tabla' ? <StandingsTab slug={slug} /> : null}
-        {tab === 'jugadores' ? <PlayersTab slug={slug} /> : null}
+        {tab === 'planteles' ? <PlayersTab slug={slug} /> : null}
+        {tab === 'premios' ? <AwardsTab slug={slug} /> : null}
       </PageContainer>
     </>
   );
@@ -111,77 +138,102 @@ function MatchesTab({
   const skewMs = useClockSkew((s) => s.skewMs);
   const data = schedule.data;
 
+  const groups = useMemo(() => groupByPhase((data?.matches ?? []).filter((m) => m.id !== data?.liveMatch?.id)), [data]);
+
   if (schedule.isLoading) {
     return (
       <div className="space-y-3">
-        <Skeleton className="h-32" />
+        <Skeleton className="h-40" />
         <Skeleton className="h-64" />
       </div>
     );
   }
 
   const live = data?.liveMatch ?? null;
-  const rest = (data?.matches ?? []).filter((m) => m.id !== live?.id);
 
   return (
-    <div className="space-y-5">
-      {live ? (
-        <Card className="border-pitch-500/40 bg-pitch-500/5">
-          <div className="mb-3 flex items-center gap-2 text-xs font-medium text-pitch-300">
-            <LiveDot />
-            EN VIVO
-            <span className="text-ink-300">· {live.phase}</span>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0 flex-1 text-right">
-              <p className="truncate text-lg font-semibold text-ink-100">{live.homeTeam.name}</p>
-            </div>
-            <p className="tabular shrink-0 text-4xl font-bold text-ink-100">
-              {live.homeScore} - {live.awayScore}
-            </p>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-lg font-semibold text-ink-100">{live.awayTeam.name}</p>
-            </div>
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs text-ink-300">
-            <span>{live.clockPeriod === 2 ? '2° Tiempo' : '1° Tiempo'}</span>
-            <LiveClockDisplay
-              size="md"
-              clock={{
-                isRunning: live.clockIsRunning,
-                accumulatedMs: live.clockAccumulatedMs,
-                startedAtUtc: live.clockStartedAtUtc,
-                clockSkewMs: skewMs,
-              }}
-            />
-            <Link
-              to={`/${slug}/partidos/${live.id}`}
-              className="text-pitch-400 hover:text-pitch-300"
-            >
-              Ver acta
-            </Link>
-          </div>
-        </Card>
-      ) : null}
+    <div className="space-y-8">
+      {live ? <LiveMatchCard slug={slug} match={live} skewMs={skewMs} /> : null}
 
-      <Card>
-        <CardHeader
-          title="Calendario"
-          subtitle={`${rest.length} partidos programados`}
-          action={<CalendarDays className="h-4 w-4 text-ink-300" />}
+      {groups.length === 0 ? (
+        <EmptyState
+          title="No hay partidos programados"
+          hint="El calendario se publica cuando la organizacion cierra el sorte de la copa."
         />
-        {rest.length === 0 ? (
-          <EmptyState title="No hay partidos programados" />
-        ) : (
-          <ul className="divide-y divide-pitch-700">
-            {rest.map((m) => (
-              <li key={m.id}>
-                <MatchRow slug={slug} match={m} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      ) : (
+        groups.map((group) => (
+          <section key={group.phase}>
+            <h3 className="mb-1 font-display text-base font-semibold tracking-wide text-ink-200">
+              {group.phase}
+            </h3>
+            <ul className="divide-y divide-pitch-800 border-t border-pitch-800">
+              {group.matches.map((m) => (
+                <li key={m.id}>
+                  <MatchRow slug={slug} match={m} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
+    </div>
+  );
+}
+
+/** Agrupa los partidos por fase, conservando el orden del calendario. */
+function groupByPhase(matches: PublicMatch[]): { phase: string; matches: PublicMatch[] }[] {
+  const groups: { phase: string; matches: PublicMatch[] }[] = [];
+  for (const m of matches) {
+    const last = groups[groups.length - 1];
+    if (last && last.phase === m.phase) {
+      last.matches.push(m);
+    } else {
+      groups.push({ phase: m.phase, matches: [m] });
+    }
+  }
+  return groups;
+}
+
+/** Partido en curso: marcador grande, reloj real y acceso al acta. */
+function LiveMatchCard({
+  slug,
+  match,
+  skewMs,
+}: {
+  slug: string;
+  match: PublicMatch;
+  skewMs: number;
+}) {
+  return (
+    <div className="rounded-2xl border border-hype-400/30 bg-pitch-900 p-5">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <LivePill />
+        <LiveClockDisplay
+          size="md"
+          clock={{
+            isRunning: match.clockIsRunning,
+            accumulatedMs: match.clockAccumulatedMs,
+            startedAtUtc: match.clockStartedAtUtc,
+            clockSkewMs: skewMs,
+          }}
+        />
+      </div>
+
+      <ScoreBoard
+        homeName={match.homeTeam.name}
+        awayName={match.awayTeam.name}
+        homeScore={match.homeScore}
+        awayScore={match.awayScore}
+      />
+
+      <div className="mt-5 flex items-center justify-between border-t border-pitch-800 pt-3">
+        <span className="text-xs text-ink-300">
+          {match.clockPeriod === 2 ? 'Segundo tiempo' : 'Primer tiempo'}
+        </span>
+        <Link to={`/${slug}/partidos/${match.id}`} className="text-xs font-medium text-pitch-400 hover:text-pitch-300">
+          Ver el acta
+        </Link>
+      </div>
     </div>
   );
 }
@@ -193,42 +245,21 @@ function StandingsTab({ slug }: { slug: string }) {
     enabled: Boolean(slug),
   });
 
+  if (standings.isLoading) return <Skeleton className="h-72" />;
+
+  return <StandingsTable standings={standings.data} />;
+}
+
+function PlayersTab({ slug }: { slug: string }) {
+  return <PlayersExplorer slug={slug} />;
+}
+
+function AwardsTab({ slug }: { slug: string }) {
   const awards = useQuery({
     queryKey: ['awards', slug],
     queryFn: () => getAwards(slug),
     enabled: Boolean(slug),
   });
 
-  if (standings.isLoading) return <Skeleton className="h-72" />;
-
-  return (
-    <div className="space-y-5">
-      <Card>
-        <CardHeader
-          title="Tabla de posiciones"
-          subtitle={standings.data?.tournamentName}
-          action={<Trophy className="h-4 w-4 text-purple-400" />}
-        />
-        <StandingsTable standings={standings.data} />
-      </Card>
-
-      <Card>
-        <CardHeader title="Cuadro de honor" subtitle="Premios del torneo" />
-        <AwardsPanel awards={awards.data} loading={awards.isLoading} />
-      </Card>
-    </div>
-  );
-}
-
-function PlayersTab({ slug }: { slug: string }) {
-  return (
-    <Card>
-      <CardHeader
-        title="Planteles"
-        subtitle="La cancha de cada equipo; toca una ficha para ver su reporte"
-        action={<Users className="h-4 w-4 text-ink-300" />}
-      />
-      <PlayersExplorer slug={slug} />
-    </Card>
-  );
+  return <AwardsPanel awards={awards.data} loading={awards.isLoading} />;
 }

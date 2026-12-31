@@ -1,28 +1,62 @@
+/* ============================================================================
+   FutsalPro — sistema visual "Pitch Side"
+   ============================================================================
+   Paleta base: los cuatro colores de marca del proyecto (Coolors
+   05129139979465981): gris pizarra, verde salvia, verde vivo y marfil.
+
+   Encima de esa base vive el acento "hype" de Onefootball (#E1FF57) y su
+   paleta secundaria de identidad (hype pink, orange, blue, purple). El verde
+   salvia sigue siendo el relleno de marca; el hype verde es el acento
+   escaso: lo vivo, el foco y una sola accion por pantalla.
+
+   Reglas de uso (guia completa en .claude/skills/guia-visual/SKILL.md):
+   - index.css es el UNICO sitio donde vive la paleta.
+   - Un acento por pantalla: si todo esta en verde, nada esta destacado.
+   - pitch-500 y pitch-400 llevan texto pitch-950; hype-400 tambien.
+   - Los colores de identidad identifican a un equipo o torneo: van en rail,
+     fondo o borde, nunca como unico portador de informacion.
+
+   Tipografia:
+   - Barlow Condensed (display) para titulares y cifras grandes.
+   - Instrument Sans (texto) para todo lo demas.
+   Las dos se sirven desde /fonts con su licencia OFL al lado.
+   ========================================================================== */
 @import 'tailwindcss';
 
-/*
-  SISTEMA VISUAL "DARK PITCH"
-  ==========================
-  Este bloque es el UNICO punto de control de la paleta. Cambiar los colores
-  de la aplicacion se hace aqui y en ningun otro sitio: el codigo solo usa
-  tokens (`pitch-*`, `ink-*`), nunca valores literales.
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2');
+}
 
-  Origen de la paleta: Coolors 05129139979465981
-    ["36393b", "62a87c", "7ee081", "e5e1ee"]
-
-  - #36393b gris pizarra  -> pitch-600  neutro: bordes y superficies inertes
-  - #62a87c verde salvia  -> pitch-500  color de marca: relleno primario
-  - #7ee081 verde vivo    -> pitch-400  acento: hover, "en vivo", exito, foco
-  - #e5e1ee marfil        -> ink-100    texto principal
-
-  La guia completa (roles, contraste, recetas) esta en
-  .claude/skills/guia-visual/SKILL.md
-*/
 @theme {
   /* --- Marca: los cuatro colores de la paleta Coolors --- */
   --color-pitch-600: #36393b; /* gris pizarra  · borde estandar */
-  --color-pitch-500: #62a87c; /* verde salvia  · relleno primario */
-  --color-pitch-400: #7ee081; /* verde vivo    · acento / en vivo */
+  --color-pitch-500: #62a87c; /* verde salvia  · relleno de marca */
+  --color-pitch-400: #7ee081; /* verde vivo    · acento de marca */
   --color-pitch-300: #a6e5a8; /* verde claro  · texto de acento */
 
   /* --- Superficies: casi negro con matiz verde, para luz nocturna --- */
@@ -38,7 +72,26 @@
   --color-ink-300: #857f91; /* terciario / muted */
   --color-ink-400: #635d70; /* deshabilitado / decorativo */
 
-  --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, monospace;
+  /* --- Acento hype: el verde de Onefootball, usado con/workflow --- */
+  --color-hype-400: #e1ff57; /* acento: en vivo, foco, una accion */
+  --color-hype-500: #c9e63c; /* hover del acento */
+  --color-hype-950: #0a0f04; /* tinta sobre hype-400 */
+
+  /* --- Identidad: paleta hype secundaria de Onefootball --- */
+  /* Relleno o rail (el color puro); tinta segura sobre fondo oscuro. */
+  --color-id-pink: #ff10b8;
+  --color-id-pink-ink: #ff7ad9;
+  --color-id-orange: #ff7800;
+  --color-id-orange-ink: #ffa45c;
+  --color-id-blue: #2d3ef1;
+  --color-id-blue-ink: #97a2ff;
+  --color-id-purple: #9600ff;
+  --color-id-purple-ink: #cf8bff;
+
+  /* --- Tipografia --- */
+  --font-display: 'Barlow Condensed', 'Familjen Grotesk', system-ui, sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, monospace;
 }
 
 @layer base {
@@ -49,16 +102,18 @@
 
   body {
     background-color: var(--color-pitch-950);
+    font-family: var(--font-sans);
     overscroll-behavior-y: none;
   }
 
   /* Los numeros del cronometro nunca deben bailar: ancho fijo. */
   .tabular {
     font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-pitch-400);
+    outline: 2px solid var(--color-hype-400);
     outline-offset: 2px;
   }
 
@@ -85,6 +140,24 @@
 
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Carriles horizontales (torneos, filtros): sin barra visible. */
+  .scroll-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scroll-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Titulares de display: condensados y en caja alta, como el rotulo de un
+     club. Es el unico sitio donde se permite. */
+  .display {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1;
   }
 }
 

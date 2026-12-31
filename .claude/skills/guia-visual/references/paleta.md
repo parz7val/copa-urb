@@ -100,7 +100,7 @@ Reservados. Nunca se usan como decoracion y nunca sustituyen a la marca.
 | Advertencia | `amber-500` | `#f59e0b` | 8.7:1 | Tiempo agotado, aviso previo |
 | Error / sancion | `rose-500` | `#f43f5e` | 5.1:1 | Error, expulsion, amonestado |
 | Informativo | `sky-500` | `#0ea5e9` | 6.8:1 | Rol arbitro, aviso neutral |
-| Admin | `purple-500` | `#a855f7` | 4.7:1 | Rol admin |
+| Admin | `id-purple` | `#9600ff` | 3.4:1 (relleno) / `id-purple-ink` `#cf8bff` 6.0:1 (texto) | Rol admin |
 
 Todos pasan 4.5:1 sobre `pitch-900`. Sus variantes de badge siguen el patron
 `bg-<color>/15 text-<color>-300 border-<color>/40` que ya usa `Primitives.tsx`.
@@ -171,3 +171,56 @@ Se usa en tarjetas, cabeceras y modales. Los tintes de badge usan el mismo patro
 `pitch-400` es el color mas luminoso de la paleta y por eso funciona como foco: se
 distingue de cualquier superficie y de cualquier relleno. Los inputs pueden usar ademas
 `focus:border-pitch-500`, pero el `outline` global no se elimina.
+
+
+## 8. Acento hype (Onefootball)
+
+El acento se toma de la marca de Onefootball. Es un verde muy claro y muy saturado: por eso
+solo funciona sobre superficies casi negras y solo en cantidades pequenas.
+
+| Token | Hex | HSL | L (WCAG) | Rol |
+| :--- | :--- | :--- | ---: | :--- |
+| `hype-400` | `#e1ff57` | `hsl(71 100% 67%)` | 0.8558 | En vivo, foco, la accion clave de la pantalla |
+| `hype-500` | `#c9e63c` | `hsl(70 82% 57%)` | 0.6698 | Hover del acento |
+| `hype-950` | `#0a0f04` | `hsl(80 73% 4%)` | 0.0034 | Tinta sobre `hype-400` (contraste 18.9:1) |
+
+Sobre `pitch-900`, `hype-400` da 15.6:1 como texto: es el color con mas contraste del
+sistema y por eso se reserva para lo que tiene que verse a la primera.
+
+Regla de uso: **una vez por pantalla**. `hype-400` marca el estado en vivo, el foco o la
+accion mas importante. Nunca como fondo de una seccion, nunca en varios botones a la vez.
+
+## 9. Paleta de identidad (Onefootball)
+
+Onefootball da a cada club el color de su camiseta. Aqui el color de equipo llega del
+backend (`colorHex` en `HomeTeam`) y, cuando no lo hay, se deriva del nombre con
+`identityOf()`.
+
+| Token | Hex | Tinta sobre oscuro | Rol |
+| :--- | :--- | :--- | :--- |
+| `id-pink` | `#ff10b8` | `id-pink-ink` `#ff7ad9` (8.3:1) | Lavado, borde o carril de un equipo |
+| `id-orange` | `#ff7800` | `id-orange-ink` `#ffa45c` (7.8:1) | idem |
+| `id-blue` | `#2d3ef1` | `id-blue-ink` `#97a2ff` (7.2:1) | idem |
+| `id-purple` | `#9600ff` | `id-purple-ink` `#cf8bff` (6.0:1) | idem, y rol admin en `Badge` |
+
+Los colores puros (`id-*`) se usan como relleno de una pastilla pequena, un borde o un
+carril de 3px. Como texto sobre fondo oscuro no sirven (`id-blue` da 3.4:1): para eso estan
+las variantes `-ink`.
+
+Regla: el color de identidad **nunca** es el unico portador de informacion. El nombre del
+equipo va al lado, y el estado de un jugador no se comunica solo con color.
+
+## 10. Tipografia
+
+Dos familias, autoalojadas en `frontend/public/fonts/` con su licencia OFL al lado
+(`OFL-BarlowCondensed.txt`, `OFL-InstrumentSans.txt`). Se sirven desde `/fonts`, asi que
+la PWA funciona sin red.
+
+| Familia | Uso | Notas |
+| :--- | :--- | :--- |
+| Barlow Condensed | Titulares, nombre de equipo, marcador grande | Caja alta con la clase `.display`; el rotulo de club |
+| Instrument Sans | Cuerpo, metadatos, botones, tablas | Sustituye a la pila del sistema: no es Inter |
+
+`Inter` esta descartado a proposito: es la tipografia que mas delata una pagina generada
+por una IA. Tampoco se usa mono para etiquetas: el mono queda para el cronometro de la
+mesa, donde la cifra es el dato.
