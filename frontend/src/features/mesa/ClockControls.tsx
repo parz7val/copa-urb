@@ -4,6 +4,7 @@ import { useMesaStore } from '@/features/mesa/store';
 import { useLocalSnapshot } from '@/features/mesa/useMesaView';
 import { Button } from '@/shared/ui/Button';
 import { Modal } from '@/shared/ui/Modal';
+import { cn } from '@/shared/utils/cn';
 
 /**
  * Controles del Operador 1 (Reloj).
@@ -11,6 +12,9 @@ import { Modal } from '@/shared/ui/Modal';
  * Solo puede tocar el reloj, el periodo, los timeouts y el cierre. La
  * segregacion la impone el servidor; esta vista solo refleja lo que el
  * rol puede hacer.
+ *
+ * Consola de campo: los botones son grandes, con la accion principal
+ * arriba y el cierre separado al final, lejos de los timeouts.
  */
 export function ClockControls({ disabled }: { disabled?: boolean }) {
   const snapshot = useLocalSnapshot();
@@ -26,31 +30,20 @@ export function ClockControls({ disabled }: { disabled?: boolean }) {
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
-        <Button
-          size="xl"
-          variant={running ? 'warning' : 'primary'}
-          disabled={disabled || finished}
-          onClick={() => void sendClock(running ? 'PAUSE' : 'START')}
-          icon={running ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
-        >
-          {running ? 'PAUSAR' : 'INICIAR'}
-        </Button>
+      <Button
+        size="xl"
+        variant="primary"
+        block
+        disabled={disabled || finished}
+        onClick={() => void sendClock(running ? 'PAUSE' : 'START')}
+        icon={running ? <Pause className="h-7 w-7" /> : <Play className="h-7 w-7" />}
+      >
+        {running ? 'PAUSAR' : 'INICIAR'}
+      </Button>
 
+      <div className="grid grid-cols-2 gap-3">
         <Button
-          size="xl"
-          variant="secondary"
-          disabled={disabled || finished}
-          onClick={() => setConfirmPeriod(true)}
-          icon={<Timer className="h-6 w-6" />}
-        >
-          CAMBIAR PERIODO
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <Button
-          size="xl"
+          size="lg"
           variant="secondary"
           disabled={disabled || finished}
           onClick={() => void sendClock('TIMEOUT', { teamId: snapshot.homeTeamId })}
@@ -59,7 +52,7 @@ export function ClockControls({ disabled }: { disabled?: boolean }) {
           TIMEOUT LOCAL
         </Button>
         <Button
-          size="xl"
+          size="lg"
           variant="secondary"
           disabled={disabled || finished}
           onClick={() => void sendClock('TIMEOUT', { teamId: snapshot.awayTeamId })}
@@ -71,14 +64,27 @@ export function ClockControls({ disabled }: { disabled?: boolean }) {
 
       <Button
         size="xl"
-        variant="danger"
+        variant="secondary"
         block
         disabled={disabled || finished}
-        onClick={() => setConfirmFinish(true)}
-        icon={<Trophy className="h-6 w-6" />}
+        onClick={() => setConfirmPeriod(true)}
+        icon={<Timer className="h-6 w-6" />}
       >
-        FINALIZAR PARTIDO
+        CAMBIAR PERIODO
       </Button>
+
+      <div className="border-t border-pitch-700 pt-3">
+        <Button
+          size="xl"
+          variant="danger"
+          block
+          disabled={disabled || finished}
+          onClick={() => setConfirmFinish(true)}
+          icon={<Trophy className="h-6 w-6" />}
+        >
+          FINALIZAR PARTIDO
+        </Button>
+      </div>
 
       <Modal
         open={confirmPeriod}
@@ -113,7 +119,7 @@ export function ClockControls({ disabled }: { disabled?: boolean }) {
         }}
       >
         <MvpSelect value={mvpId} onChange={setMvpId} />
-        <p className="mt-2 text-[11px] text-ink-300">
+        <p className="mt-3 text-xs text-ink-300">
           Reglas activas: {rules.halfDurationMinutes} min por tiempo, {rules.timeoutsPerHalf}{' '}
           timeout por equipo.
         </p>
@@ -134,20 +140,21 @@ export function MvpSelect({
 
   if (players.length === 0) {
     return (
-      <p className="rounded-lg border border-pitch-700 bg-pitch-900 px-3 py-2 text-xs text-ink-300">
+      <p className="rounded-xl border border-pitch-700 bg-pitch-900 px-3 py-3 text-sm text-ink-300">
         Sin plantilla cargada: se puede finalizar sin MVP.
       </p>
     );
   }
 
   return (
-    <div className="max-h-56 overflow-y-auto rounded-lg border border-pitch-700 bg-pitch-900 p-2">
+    <div className="max-h-64 overflow-y-auto rounded-xl border border-pitch-700 bg-pitch-900 p-2">
       <button
         type="button"
         onClick={() => onChange('')}
-        className={`mb-1 w-full rounded px-2 py-1.5 text-left text-xs ${
-          value === '' ? 'bg-pitch-500/20 text-pitch-300' : 'text-ink-300'
-        }`}
+        className={cn(
+          'mb-1 w-full rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+          value === '' ? 'bg-pitch-500/15 text-pitch-300' : 'text-ink-300 hover:bg-pitch-800',
+        )}
       >
         Sin MVP
       </button>
@@ -156,13 +163,14 @@ export function MvpSelect({
           key={p.playerId}
           type="button"
           onClick={() => onChange(p.playerId)}
-          className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs ${
-            value === p.playerId ? 'bg-pitch-500/20 text-pitch-300' : 'text-ink-200'
-          }`}
+          className={cn(
+            'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+            value === p.playerId ? 'bg-pitch-500/15 text-pitch-300' : 'text-ink-200 hover:bg-pitch-800',
+          )}
         >
-          <span className="tabular w-6 shrink-0 text-ink-300">{p.jerseyNumber}</span>
+          <span className="tabular w-7 shrink-0 text-ink-300">{p.jerseyNumber}</span>
           <span className="min-w-0 flex-1 truncate">{p.fullName}</span>
-          {p.isGoalkeeper ? <span className="text-[10px] text-ink-300">POR</span> : null}
+          {p.isGoalkeeper ? <span className="text-xs text-ink-300">Portero</span> : null}
         </button>
       ))}
     </div>

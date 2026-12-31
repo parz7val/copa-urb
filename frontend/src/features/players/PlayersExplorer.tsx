@@ -24,9 +24,9 @@ export function PlayersExplorer({
 
   return (
     <div>
-      <div className="mb-4 flex justify-end">
+      <div className="mb-5 flex justify-end">
         <div
-          className="inline-flex rounded-xl border border-pitch-700 bg-pitch-900 p-1"
+          className="inline-flex rounded-lg border border-pitch-700 bg-pitch-900 p-1"
           role="group"
           aria-label="Vista del directorio"
         >
@@ -69,7 +69,7 @@ function ViewButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+        'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
         active ? 'bg-pitch-700 text-ink-100' : 'text-ink-300 hover:text-ink-200',
       )}
     >

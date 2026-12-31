@@ -130,7 +130,7 @@ export function CaptainPage() {
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h1 className="text-xl font-semibold text-ink-100">{team.data.team.name}</h1>
+                  <h1 className="font-display text-2xl font-semibold text-ink-100">{team.data.team.name}</h1>
                   <p className="text-xs text-ink-300">
                     {team.data.team.urbanization} · codigo{' '}
                     <span className="font-semibold text-ink-200">

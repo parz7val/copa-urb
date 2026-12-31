@@ -80,9 +80,7 @@ export function PitchToken({ player, onSelect, size = 'pitch', className }: Pitc
       </span>
 
       {player.isSuspended ? (
-        <span className="text-[9px] font-semibold tracking-wide text-rose-300 uppercase">
-          Suspendido
-        </span>
+        <span className="text-[10px] font-medium text-rose-300">Suspendido</span>
       ) : null}
     </button>
   );

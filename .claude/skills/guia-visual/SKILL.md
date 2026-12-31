@@ -1,40 +1,67 @@
 ---
 name: guia-visual
-description: Guia visual y paleta de marca de Copa Urb / FutsalPro. Definicion de tokens de color (familias pitch-* e ink-*), escala dark pitch, roles semanticos, contraste accesible, tipografia, radios, tamano tactil y recetas de componentes. Usar al crear o revisar UI en frontend/src (botones, badges, tarjetas, tablas, estados en vivo, formularios, cronometro), al elegir colores, al anadir un componente nuevo, o cuando se pida "paleta", "colores", "tema", "guia visual", "estilos", "branding" o "accesibilidad de contraste".
+description: Guia visual y paleta de marca de Copa Urb / FutsalPro. Definicion de tokens de color (familias pitch-*, ink-*, hype-* e id-*), escala dark pitch, acento hype, roles semanticos, contraste accesible, tipografia, radios, tamano tactil y recetas de componentes. Usar al crear o revisar UI en frontend/src (botones, badges, tarjetas, tablas, estados en vivo, formularios, cronometro), al elegir colores, al anadir un componente nuevo, o cuando se pida "paleta", "colores", "tema", "guia visual", "estilos", "branding" o "accesibilidad de contraste".
 ---
 
 # Guia visual — Copa Urb / FutsalPro
 
-Sistema visual **dark pitch**: fondo casi negro con matiz verde para legibilidad bajo luz
-nocturna y en exteriores, verde salvia como color de marca y verde vivo para lo que esta
-en directo.
+Sistema visual **"Pitch Side"**: fondo casi negro con matiz verde para legibilidad bajo luz
+nocturna y en exteriores, verde salvia como color de marca y el **verde hype de Onefootball**
+(`#E1FF57`) como acento escaso.
 
-Fuente de verdad: la paleta Coolors `05129139979465981` → `["36393b","62a87c","7ee081","e5e1ee"]`.
-Los cuatro hex son **exactamente** cuatro tokens del tema. No se inventan colores nuevos
-sin pasarlos por esta guia.
+La estructura de pantallas sigue el lenguaje de Onefootball: una sola pieza focal por
+pantalla, barra inferior de destinos en movil, tira de pestanas con subrayado, listas de
+partidos con escudos y marcador, y el estado "en vivo" inconfundible.
 
-## 1. Los cuatro colores de marca
+Fuente de verdad de la paleta: los cuatro colores de marca del proyecto (Coolors
+`05129139979465981` → `["36393b","62a87c","7ee081","e5e1ee"]`) mas el acento hype y su
+paleta de identidad, tomados de Onefootball.
 
-| Color | Hex | Token | HSL | Rol unico |
-| :--- | :--- | :--- | :--- | :--- |
-| Gris pizarra | `#36393b` | `pitch-600` | `hsl(204 4% 22%)` | Neutro: bordes, separadores, superficies inertes |
-| Verde salvia | `#62a87c` | `pitch-500` | `hsl(142 26% 52%)` | Color de marca: relleno de la accion principal |
-| Verde vivo | `#7ee081` | `pitch-400` | `hsl(122 28% 69%)` | Acento: hover, "en vivo", exito, foco |
-| Marfil lavanda | `#e5e1ee` | `ink-100` | `hsl(258 3% 91%)` | Texto principal sobre fondo oscuro |
+## 1. Los colores de marca
 
-Los dos verdes no son intercambiables: `pitch-500` es **calma** (identidad), `pitch-400` es
-**energia** (estado activo). Ponerlos uno al lado del otro esta bien; usarlos para lo
-mismo esta mal.
+| Color | Hex | Token | Rol unico |
+| :--- | :--- | :--- | :--- |
+| Gris pizarra | `#36393b` | `pitch-600` | Neutro: bordes, separadores, superficies inertes |
+| Verde salvia | `#62a87c` | `pitch-500` | Color de marca: relleno de la accion principal |
+| Verde vivo | `#7ee081` | `pitch-400` | Acento de marca: hover, exito, texto de acento |
+| Marfil lavanda | `#e5e1ee` | `ink-100` | Texto principal sobre fondo oscuro |
 
-## 2. Familias de tokens
+## 2. El acento hype (Onefootball)
+
+| Token | Hex | Rol |
+| :--- | :--- | :--- |
+| `hype-400` | `#e1ff57` | **El acento**: estado en vivo, foco y la accion mas importante de la pantalla |
+| `hype-500` | `#c9e63c` | Hover del acento |
+| `hype-950` | `#0a0f04` | Tinta sobre `hype-400` |
+
+Regla dura: **un acento por pantalla**. El hype verde marca una sola cosa a la vez. Si la
+pantalla entera esta en verde, nada esta destacado. Nunca se usa como fondo de una seccion
+entera ni como relleno grande.
+
+## 3. La paleta de identidad
+
+Onefootball identifica a cada club con el color de su camiseta. Aqui no hay escudos ni
+fotos, asi que cada equipo recibe un color estable derivado de su nombre
+(`identityOf()` en `shared/ui/Crest.tsx`), y cuando el backend trae el color real del
+equipo (`colorHex`), ese se usa como lavado del escudo.
+
+| Token | Hex | Tinta sobre oscuro |
+| :--- | :--- | :--- |
+| `id-pink` | `#ff10b8` | `id-pink-ink` `#ff7ad9` |
+| `id-orange` | `#ff7800` | `id-orange-ink` `#ffa45c` |
+| `id-blue` | `#2d3ef1` | `id-blue-ink` `#97a2ff` |
+| `id-purple` | `#9600ff` | `id-purple-ink` | `#cf8bff` |
+
+El color de identidad va como **lavado, borde o carril**. Nunca es el unico portador de
+informacion: el nombre del equipo va siempre al lado.
+
+## 4. Familias de tokens
 
 Definidas en `frontend/src/index.css` dentro de `@theme` (Tailwind v4, config CSS-first).
-**Solo se usan estos tokens. Jamás hex sueltos ni las clases `slate-*` / `emerald-*` de
-Tailwind**, que eran el tema anterior y ya no quedan en el codigo.
+**Solo se usan estos tokens. Jamas hex sueltos ni las clases `slate-*` / `emerald-*` de
+Tailwind.**
 
-`frontend/src/index.css` es el **único** fichero donde vive la paleta: el código usa
-tokens, nunca valores literales. Cambiar los colores de la aplicación se hace ahí y en
-ningún otro sitio.
+`frontend/src/index.css` es el **unico** fichero donde vive la paleta.
 
 **`pitch-*` — superficies y marca** (de mas oscuro a mas claro)
 
@@ -43,14 +70,14 @@ ningún otro sitio.
 | `pitch-950` | `#060b09` | Fondo de pagina, barras sticky, cabeceras |
 | `pitch-900` | `#0b1410` | Fondo de app / canvas |
 | `pitch-850` | `#0f1a15` | Superficie elevada (sheet, popover) |
-| `pitch-800` | `#14231c` | Tarjetas (`Card`), chips, filas |
+| `pitch-800` | `#14231c` | Tarjeta |
 | `pitch-700` | `#1b2f26` | Hover de superficie, borde fuerte |
-| `pitch-600` | `#36393b` | **Marca**: borde estandar y separador |
-| `pitch-500` | `#62a87c` | **Marca**: relleno primario, borde de acento |
-| `pitch-400` | `#7ee081` | **Marca**: vivo / exito / foco |
+| `pitch-600` | `#36393b` | Marca: borde estandar y separador |
+| `pitch-500` | `#62a87c` | Marca: relleno de la accion principal |
+| `pitch-400` | `#7ee081` | Marca: exito, texto de acento |
 | `pitch-300` | `#a6e5a8` | Texto de acento sobre fondo oscuro |
 
-**`ink-*` — texto** (de mas claro a mas apagado)
+**`ink-*` — texto**
 
 | Token | Hex | Uso | Contraste sobre `pitch-900` |
 | :--- | :--- | :--- | :--- |
@@ -59,55 +86,69 @@ ningún otro sitio.
 | `ink-300` | `#857f91` | Texto terciario, metadatos, placeholders | 4.9:1 |
 | `ink-400` | `#635d70` | Deshabilitado, decorativo, separadores | 3.0:1 |
 
-**Estados semanticos** (reservados, nunca decoracion): `amber-*` advertencia, `rose-*` error
-y sanction, `sky-*` informativo y rol arbitro, `purple-*` rol admin. Se usan solo con un
-badge o icono que los explique.
+**Estados semanticos** (reservados, nunca decoracion): `amber-*` advertencia, `rose-*`
+error y sancion, `sky-*` informativo y rol arbitro. El tono `purple` de `Badge` usa el
+violeta de identidad (`id-purple`).
 
-## 3. Reglas
+## 5. Reglas
 
-1. **Nada de hex.** Si hace falta un color, sale de una de las dos familias. Un color nuevo
-   se anade a `@theme` con su rol, no en un componente.
-2. **Contraste minimo**: 4.5:1 para texto normal, 3:1 para texto grande (>=18.66px o >=14px
-   bold), bordes de componentes interactivos y elementos de interfaz. Nunca texto de estado
-   sobre el color de marca: `pitch-500` y `pitch-400` llevan texto `pitch-950`.
-3. **Un acento por pantalla.** `pitch-500`/`pitch-400` marcan *una* accion o *un* estado
-   activo. Si todo esta en verde, nada esta destacado.
-4. **Verde no significa nada por si solo.** Si un badge verde no dice "En vivo" o "Confirmado",
-   no aporta. Los badges llevan texto.
-5. **Foco visible**: `outline: 2px solid` en `pitch-400` (ya global en `index.css`). No se
-   elimina el `outline` sin sustituirlo.
-6. **Numeros que no bailan**: todo numero de cronometro, marcador o dorsal usa la utilidad
-   `.tabular` (`font-variant-numeric: tabular-nums`). Un digito que cambia de ancho rompe la
-   lectura en cancha.
-7. **Solo tema oscuro.** `color-scheme: dark` esta activo; no se ofrece tema claro.
-8. **Respeta `prefers-reduced-motion`** (ya global): sin transiciones propias.
-9. **`ink-400` no es un gris de texto.** Da 3.0:1: sirve para iconos decorativos, guiones de
-   hueco vacio y elementos deshabilitados (que la app baja ademas con `opacity`), **nunca para
-   texto que porte informacion** — ni metadatos, ni captions, ni placeholders. Para eso,
-   `ink-300` (4.9:1 sobre `pitch-900`). Un placeholder es texto: tiene que poder leerse.
+1. **Nada de hex.** Si hace falta un color, sale de una de las familias. Un color nuevo se
+   anade a `@theme` con su rol, no en un componente.
+2. **Contraste minimo**: 4.5:1 para texto normal, 3:1 para texto grande (>=18.66px o
+   >=14px bold), bordes de componentes interactivos y elementos de interfaz. Nunca texto
+   de estado sobre el color de marca: `pitch-500`, `pitch-400` y `hype-400` llevan
+   texto `pitch-950` / `hype-950`.
+3. **Un acento por pantalla.** `hype-400` marca *una* accion o *un* estado activo.
+   `pitch-500`/`pitch-400` son la marca, no el acento.
+4. **Sin etiquetas por encima de un titulo.** No hay *eyebrows*, ni linea pequena en caja
+   alta sobre un `h1`, ni numeros de seccion. El titulo nombra su seccion.
+5. **Sin insignias por doquier.** Un badge solo si aporta: un estado, un rol, una
+   sancion. Y siempre lleva texto: un badge verde que no dice "En vivo" no aporta nada.
+6. **Sin flechas ni vinetas decorativas.** No "Ver todas →", no `ChevronRight` en cada
+   fila. Una fila que es enlace se nota porque toda la fila es pulsable.
+7. **Sin tríos de tarjetas.** Tres tarjetas iguales en fila no son una composicion: cada
+   seccion tiene un punto focal y el resto se ordena alrededor.
+8. **Sin gradientes, sin brillo, sin sombra.** La profundidad viene del color de superficie
+   y de un borde de 1px. `shadow-2xl` solo para modales.
+9. **Foco visible**: `outline: 2px solid` en `hype-400` (ya global en `index.css`). No
+   se elimina el `outline` sin sustituirlo.
+10. **Numeros que no bailan**: todo numero de cronometro, marcador o dorsal usa la utilidad
+    `.tabular`. Un digito que cambia de ancho rompe la lectura en cancha.
+11. **Solo tema oscuro.** `color-scheme: dark` esta activo; no se ofrece tema claro.
+12. **Respeta `prefers-reduced-motion`** (ya global): sin transiciones propias.
+13. **`ink-400` no es un gris de texto.** Da 3.0:1: sirve para iconos decorativos,
+    guiones de hueco vacio y elementos deshabilitados, **nunca para texto que porte
+    informacion** — ni metadatos, ni captions, ni placeholders. Para eso, `ink-300`.
 
-## 4. Reglas de forma
+## 6. Reglas de forma
 
-**Radios**: `rounded-lg` (8px) controles, `rounded-xl` (12px) bloques, `rounded-2xl` (16px)
-tarjetas y modales, `rounded-full` pills y avatares. Un solo radio por nivel, no mezclar
-`rounded-lg` con `rounded-2xl` en el mismo control.
+**Radios**: `rounded-lg` (8px) controles, `rounded-xl` (12px) bloques, `rounded-2xl`
+(16px) tarjetas y modales, `rounded-full` pills y avatares. Un solo radio por nivel.
 
-**Tipografia**: `text-xs` (12) metadatos, `text-sm` (14) cuerpo por defecto, `text-base` (16)
-subtitulos, `text-lg`/`text-xl` titulos de seccion, `text-2xl`+ cifras y marcadores. Los
-badges usan `text-[11px]` (unica excepcion a la escala). Los titulos en mayusculas llevan
-`uppercase tracking-wide` (`CardHeader`).
+**Tipografia**: dos familias, servidas desde `/fonts` con su licencia OFL al lado.
 
-**Tactil**: en la consola de mesa el operator va de pie, con guantes y a oscuras. Botones de
-accion `size="lg"` (56px) o `size="xl"` (72px). Nunca por debajo de 44px un control que se
-pulsa durante el partido. El area pulsable real se amplía con `padding`, no con un wrapper.
+| Familia | Uso | Token |
+| :--- | :--- | :--- |
+| Barlow Condensed | Titulares, nombres de equipo, marcador grande | clase `.display` (caja alta, tracking cerrado) |
+| Instrument Sans | Todo lo demas: cuerpo, metadatos, botones | `font-sans` (por defecto) |
 
-**Espaciado**: multiplos de 4px; `gap-2` entre controles relacionados, `gap-3`/`gap-4` entre
-bloques. Las tarjetas usan `p-4`, las superficies `p-5`.
+La clase `.display` es el unico sitio donde se permite la caja alta: un rotulo de club.
+Nunca en etiquetas pequenas ni en cabeceras de tabla.
+
+Escala: `text-xs` (12) metadatos, `text-sm` (14) cuerpo, `text-base` (16) subtitulos,
+`text-lg`/`text-xl` titulos, `text-2xl`+ cifras. Los badges usan `text-[11px]`.
+
+**Tactil**: en la consola de mesa el operador va de pie, con guantes y a oscuras. Botones de
+accion `size="lg"` (56px) o `size="xl"` (72px). Nunca por debajo de 44px un control que
+se pulsa durante el partido.
+
+**Espaciado**: multiplos de 4px; `gap-2` entre controles relacionados, `gap-3`/`gap-4`
+entre bloques. Las tarjetas usan `p-4`, las superficies `p-5`.
 
 **Sombras**: casi ninguna. La profundidad viene del color de superficie y del borde
-(`border-pitch-600`), no de `shadow-*`. `shadow-2xl` solo para modales.
+(`border-pitch-600`), no de `shadow-*`.
 
-## 5. Decision: que uso para este fondo
+## 7. Decision: que uso para este fondo
 
 | Necesito | Token |
 | :--- | :--- |
@@ -119,22 +160,27 @@ bloques. Las tarjetas usan `p-4`, las superficies `p-5`.
 | Borde de acento (seleccion, foco suave) | `border-pitch-500` |
 | Relleno de boton principal | `bg-pitch-500` + `text-pitch-950` |
 | Hover del principal | `bg-pitch-400` + `text-pitch-950` |
-| Elemento en vivo / exito | `text-pitch-400` o `bg-pitch-400/15 text-pitch-300` |
+| **Acento de la pantalla** (la accion clave) | `bg-hype-400` + `text-hype-950` |
+| **Estado en vivo** | `text-hype-400` o `bg-hype-400/15 text-hype-400` |
+| Color de un equipo | `identityOf(nombre)` o `colorHex` del backend |
 | Texto normal | `text-ink-100` / `text-ink-200` |
 | Texto atenuado | `text-ink-300` |
-| Superficie de vidrio (overlay, header) | clase `surface` |
+| Superficie de vidrio (overlay, header) | clase `.surface` |
 
-## 6. Como se trabaja
+## 8. Como se trabaja
 
-**Antes de escribir JSX**: decide el rol (superficie / texto / marca / estado) y busca el
-token en la tabla. Si no existe, defineslo en `@theme` y lo documentas aqui.
+**Antes de escribir JSX**: decide el rol (superficie / texto / marca / acento / estado /
+identidad) y busca el token en la tabla. Si no existe, defineslo en `@theme` y lo
+documentas aqui.
 
-**Al revisar**: busca hex sueltos, `slate-*`, `emerald-*`, gradientes y `bg-white`/`text-black`.
-Cada uno es una violacion. Comprueba ademas que el contraste de los pares nuevo sea >= 4.5:1
-(texto) o >= 3:1 (bordes).
+**Al revisar**: busca hex sueltos, `slate-*`, `emerald-*`, gradientes, `bg-white`/
+`text-black`, etiquetas en caja alta sobre titulos, insignias sin texto y trios de
+tarjetas. Cada uno es una violacion. Comprueba ademas que el contraste de los pares nuevo
+sea >= 4.5:1 (texto) o >= 3:1 (bordes).
 
 **Al anadir un componente**: copia el primitivo de `frontend/src/shared/ui/` en vez de
-inventar uno. Los primitivos (`Button`, `Badge`, `Card`, `Modal`, `Toast`) ya tienen el
+inventar uno. Los primitivos (`Button`, `Badge`, `Card`, `CardHeader`, `Tabs`,
+`Crest`, `LiveDot`, `LivePill`, `Stat`, `Rule`, `Modal`, `Toast`) ya tienen el
 sistema aplicado.
 
 Detalles adicionales:
@@ -143,7 +189,7 @@ Detalles adicionales:
 - `references/tokens.md` — el bloque `@theme` exacto, como se cambia la paleta en tres lineas,
   y la tabla de migracion desde el tema viejo.
 
-## 7. Contexto del producto
+## 9. Contexto del producto
 
 Copa Inter-Urbanizaciones de Futbol 5. Tres audiencias con necesidades distintas, y el
 sistema tiene que servir a las tres:
@@ -154,5 +200,5 @@ sistema tiene que servir a las tres:
 - **Mesa tecnica** (tablet, a oscuras, de pie, sin cobertura): contraste maximo, botones
   enormes, nada que dependa del color solo, todo el estado visible de un vistazo.
 
-En la mesa, el verde `pitch-400` con el punto pulsante (`LiveDot`) es la senal de "esto esta
-en vivo": no hay otro lugar donde se use ese brillo.
+En la mesa, el `hype-400` con el punto `LiveDot` es la senal de "esto esta en vivo": no hay
+otro lugar donde se use ese brillo.

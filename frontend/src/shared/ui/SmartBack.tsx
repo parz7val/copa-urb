@@ -102,7 +102,7 @@ export function SmartBack({
     <button
       type="button"
       onClick={back.goBack}
-      className={cn('inline-flex items-center gap-1.5', className ?? LINK_CLASS)}
+      className={cn('inline-flex min-h-11 items-center gap-1.5', className ?? LINK_CLASS)}
       title={back.canGoBack ? 'Volver a la pagina anterior' : label}
     >
       <ArrowLeft className="h-3.5 w-3.5" />

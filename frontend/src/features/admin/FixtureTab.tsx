@@ -13,7 +13,7 @@ import { Button } from '@/shared/ui/Button';
 import { Badge, Card, CardHeader, EmptyState, Spinner } from '@/shared/ui/Primitives';
 import { useToasts } from '@/shared/ui/Toast';
 import { formatDateTime, matchStatusLabel } from '@/shared/utils/format';
-import { Field } from '@/features/admin/GeneralTab';
+import { Field, inputClass } from '@/features/admin/GeneralTab';
 import { fromDateTimeLocal, toDateTimeLocal } from '@/shared/utils/format';
 
 /** Fixture del torneo: alta manual, round-robin y correccion de actas. */
@@ -126,7 +126,7 @@ export function FixtureTab({ tournament }: { tournament: Tournament }) {
             <select
               value={homeTeamId}
               onChange={(e) => setHomeTeamId(e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
+              className={inputClass}
             >
               <option value="">Selecciona</option>
               {teams.map((t) => (
@@ -140,7 +140,7 @@ export function FixtureTab({ tournament }: { tournament: Tournament }) {
             <select
               value={awayTeamId}
               onChange={(e) => setAwayTeamId(e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
+              className={inputClass}
             >
               <option value="">Selecciona</option>
               {teams.map((t) => (
@@ -155,18 +155,18 @@ export function FixtureTab({ tournament }: { tournament: Tournament }) {
               type="datetime-local"
               value={scheduledAt}
               onChange={(e) => setScheduledAt(e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
+              className={inputClass}
             />
           </Field>
           <Field label="Fase">
             <input
               value={phase}
               onChange={(e) => setPhase(e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
+              className={inputClass}
             />
           </Field>
         </div>
-        <div className="mt-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button
             variant="primary"
             onClick={() => create.mutate()}
@@ -175,7 +175,7 @@ export function FixtureTab({ tournament }: { tournament: Tournament }) {
             <CalendarPlus className="h-4 w-4" /> Crear partido
           </Button>
           {homeTeamId && awayTeamId && homeTeamId === awayTeamId ? (
-            <span className="ml-3 text-xs text-amber-300">
+            <span className="text-sm text-amber-300">
               Local y visitante no pueden ser el mismo equipo.
             </span>
           ) : null}
@@ -193,7 +193,7 @@ export function FixtureTab({ tournament }: { tournament: Tournament }) {
               type="datetime-local"
               value={rrStart}
               onChange={(e) => setRrStart(e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
+              className={inputClass}
             />
           </Field>
           <Field label="Minutos entre rondas">
@@ -201,7 +201,7 @@ export function FixtureTab({ tournament }: { tournament: Tournament }) {
               type="number"
               value={rrInterval}
               onChange={(e) => setRrInterval(e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
+              className={inputClass}
             />
           </Field>
           <div className="flex items-end">
@@ -226,16 +226,18 @@ export function FixtureTab({ tournament }: { tournament: Tournament }) {
               <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs text-ink-300">
-                    {formatDateTime(m.scheduledAtUtc)} · {m.phase}
+                    {formatDateTime(m.scheduledAtUtc)} · {phaseLabel(m.phase)}
                   </p>
-                  <p className="truncate text-sm text-ink-100">
-                    <span className="tabular font-semibold">
+                  <p className="mt-0.5 truncate text-sm text-ink-100">
+                    <span className="display tabular text-lg font-semibold text-ink-100">
                       {m.homeScore} - {m.awayScore}
                     </span>{' '}
-                    · {m.clockPeriod === 2 ? '2°' : '1°'} tiempo
+                    <span className="text-ink-300">
+                      · {m.clockPeriod === 2 ? '2°' : '1°'} tiempo
+                    </span>
                   </p>
                 </div>
-                <Badge tone={m.status === 'LIVE' ? 'brand' : 'neutral'}>
+                <Badge tone={m.status === 'LIVE' ? 'hype' : 'neutral'}>
                   {matchStatusLabel(m.status)}
                 </Badge>
                 <Button
@@ -258,15 +260,18 @@ export function FixtureTab({ tournament }: { tournament: Tournament }) {
       </Card>
 
       {override ? (
-        <Card className="border-amber-500/40">
-          <CardHeader title="Correccion administrativa del acta" />
+        <Card className="border-rose-500/40">
+          <CardHeader
+            title="Correccion administrativa del acta"
+            subtitle="Reescribe el resultado oficial del partido"
+          />
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Goles local">
               <input
                 type="number"
                 value={override.home}
                 onChange={(e) => setOverride({ ...override, home: e.target.value })}
-                className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
+                className={inputClass}
               />
             </Field>
             <Field label="Goles visitante">
@@ -274,11 +279,11 @@ export function FixtureTab({ tournament }: { tournament: Tournament }) {
                 type="number"
                 value={override.away}
                 onChange={(e) => setOverride({ ...override, away: e.target.value })}
-                className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
+                className={inputClass}
               />
             </Field>
             <div className="flex items-end gap-2">
-              <Button variant="warning" onClick={() => applyOverride.mutate()} disabled={applyOverride.isPending}>
+              <Button variant="danger" onClick={() => applyOverride.mutate()} disabled={applyOverride.isPending}>
                 Aplicar
               </Button>
               <Button variant="ghost" onClick={() => setOverride(null)}>
@@ -290,4 +295,10 @@ export function FixtureTab({ tournament }: { tournament: Tournament }) {
       ) : null}
     </div>
   );
+}
+
+/** "REGULAR" -> "Regular". */
+function phaseLabel(phase: string): string {
+  if (!phase) return phase;
+  return phase.charAt(0).toUpperCase() + phase.slice(1).toLowerCase();
 }

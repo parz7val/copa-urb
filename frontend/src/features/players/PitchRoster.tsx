@@ -127,9 +127,8 @@ export function PitchRoster({ slug }: { slug: string }) {
 
       {/* Suplentes */}
       <section className="mt-5">
-        <h3 className="mb-2 text-xs font-semibold tracking-wide text-ink-300 uppercase">
-          Suplentes{' '}
-          <span className="tabular text-ink-300">({lineup.bench.length})</span>
+        <h3 className="mb-2 font-display text-lg font-semibold text-ink-100">
+          Suplentes <span className="tabular text-sm text-ink-300">({lineup.bench.length})</span>
         </h3>
         {lineup.bench.length === 0 ? (
           <p className="text-xs text-ink-300">
@@ -151,7 +150,7 @@ export function PitchRoster({ slug }: { slug: string }) {
       </section>
 
       <details className="mt-4 text-[11px] text-ink-300">
-        <summary className="cursor-pointer hover:text-ink-200">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center hover:text-ink-200">
           Formacion 1-2-2 estimada
         </summary>
         <p className="mt-1 max-w-prose leading-relaxed">
@@ -186,7 +185,7 @@ function LineLabel({
 
   return (
     <span
-      className="pointer-events-none absolute text-[9px] font-semibold tracking-widest text-pitch-300/45 uppercase"
+      className="pointer-events-none absolute text-[9px] font-medium text-pitch-300/50"
       style={
         orientation === 'portrait'
           ? { left: '2%', top, transform: 'translateY(-50%)' }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Clock, MonitorSmartphone, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Clock, MonitorSmartphone, RefreshCw, ShieldCheck } from 'lucide-react';
 
 import { getSchedule } from '@/shared/api/public';
 import { useMesaStore } from '@/features/mesa/store';
@@ -60,7 +60,7 @@ export function MesaPage() {
     void flush();
   }, [matchId, slug, init, flush]);
 
-  // La cola se reintentan sola cuando vuelve la red.
+  // La cola se reintenta sola cuando vuelve la red.
   useEffect(() => {
     const onOnline = () => {
       toast({ tone: 'info', title: 'Conexion recuperada', description: 'Sincronizando la cola local.' });
@@ -87,18 +87,35 @@ export function MesaPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-pitch-950">
-      {/* Barra de estado: red, presencia y salida */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-pitch-800 bg-pitch-900 px-3 py-2">
-        <div className="flex items-center gap-2">
+      {/* Cabecera propia de la consola: la cabecera global no existe aqui. */}
+      <header className="border-b border-pitch-700 bg-pitch-900">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-pitch-500/40 bg-pitch-500/15 text-pitch-400">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="display truncate text-lg font-semibold text-ink-100">FutsalPro</p>
+              <p className="truncate text-xs text-ink-300">Mesa tecnica</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <SyncBadge />
+            <PresenceBadge />
+          </div>
+        </div>
+
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 border-t border-pitch-800 px-4 py-2">
           <SmartBack
             to={`/${slug}`}
             label="Salir"
-            className="rounded-lg border border-pitch-600 px-2.5 py-1.5 text-xs text-ink-200 hover:text-ink-100"
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-pitch-600 px-3 text-sm text-ink-200 transition-colors hover:border-pitch-500 hover:text-ink-100"
           />
           <select
             value={matchId ?? ''}
             onChange={(e) => setParams({ match: e.target.value })}
-            className="h-8 max-w-[220px] rounded-lg border border-pitch-600 bg-pitch-950 px-2 text-xs text-ink-200 focus:border-pitch-500 focus:outline-none"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 transition-colors focus:border-pitch-500 sm:max-w-md"
             aria-label="Partido en la mesa"
           >
             {matches.length === 0 ? <option value="">Sin partidos</option> : null}
@@ -109,16 +126,11 @@ export function MesaPage() {
             ))}
           </select>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <SyncBadge />
-          <PresenceBadge />
-        </div>
       </header>
 
       {matchId ? <Scoreboard /> : null}
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5">
         {schedule.isLoading ? (
           <div className="flex justify-center py-10">
             <Spinner />
@@ -141,7 +153,7 @@ export function MesaPage() {
                 subtitle={selected ? `${selected.homeTeam.name} vs ${selected.awayTeam.name}` : undefined}
                 action={
                   pending > 0 ? (
-                    <Button size="sm" variant="ghost" onClick={() => void flush()}>
+                    <Button size="sm" variant="secondary" onClick={() => void flush()}>
                       <RefreshCw className="h-3.5 w-3.5" /> Sincronizar
                     </Button>
                   ) : null
@@ -158,10 +170,10 @@ export function MesaPage() {
               title="Revision manual"
               subtitle="El servidor rechazo estas acciones: no se reintentan solas"
             />
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               {conflicts.map((c) => (
-                <li key={c.clientMutationId} className="flex items-start gap-2 text-xs">
-                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
+                <li key={c.clientMutationId} className="flex items-start gap-2 text-sm">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
                   <span className="text-ink-200">
                     <span className="font-semibold text-rose-200">{c.commandType}</span> — {c.message}
                   </span>
@@ -174,11 +186,14 @@ export function MesaPage() {
         {lastError ? (
           <Card className="mt-4 border-rose-500/40">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-xs text-rose-200">{lastError}</p>
+              <p className="flex items-start gap-2 text-sm text-rose-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                {lastError}
+              </p>
               <button
                 type="button"
                 onClick={clearError}
-                className="shrink-0 text-[11px] text-ink-300 underline"
+                className="shrink-0 rounded-lg px-2 py-1 text-xs text-ink-300 transition-colors hover:bg-pitch-800 hover:text-ink-100"
               >
                 Cerrar
               </button>
@@ -187,7 +202,7 @@ export function MesaPage() {
         ) : null}
       </main>
 
-      <footer className="border-t border-pitch-800 px-3 py-2 text-center text-[11px] text-ink-300">
+      <footer className="border-t border-pitch-800 px-4 py-3 text-center text-xs text-ink-300">
         Consola de mesa tecnica · dispositivo {useMesaStore.getState().deviceId.slice(0, 8)} ·
         estado {netStatus}
         {role === 'ADMIN' ? ' · sesion admin' : ''}
@@ -236,7 +251,6 @@ function OperatorRole() {
           <CardHeader
             title="Operador 2 — Eventos"
             subtitle="Modo de un solo dispositivo"
-            action={<Badge tone="purple">Admin</Badge>}
           />
           <EventControls />
         </Card>
@@ -268,17 +282,17 @@ function OperatorRole() {
       />
 
       {roleMessage ? (
-        <p className="mb-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+        <p className="mb-4 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           {roleMessage}
         </p>
       ) : null}
 
       {roleTakenByOther && !ackConflict ? (
-        <div className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3">
+        <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
           {isAdmin ? (
             <>
-              <p className="text-xs text-amber-100">
+              <p className="text-sm text-amber-100">
                 El rol {roleTakenByOther === 'CLOCK' ? 'Reloj' : 'Eventos'} ya lo tiene otro
                 dispositivo. Tu sesion de administrador no esta sujeta a la segregacion dual:
                 puedes operar en los dos roles de todas formas.
@@ -286,7 +300,7 @@ function OperatorRole() {
               <Button
                 size="sm"
                 variant="secondary"
-                className="mt-2"
+                className="mt-3"
                 onClick={() => setAckConflict(true)}
               >
                 Entendido
@@ -294,10 +308,10 @@ function OperatorRole() {
             </>
           ) : (
             <>
-              <p className="text-xs text-amber-100">
+              <p className="text-sm text-amber-100">
                 El rol ya lo tiene otro dispositivo. Puedes:
               </p>
-              <ul className="mt-2 list-disc pl-5 text-[11px] text-ink-200">
+              <ul className="mt-2 list-disc pl-5 text-sm text-ink-200">
                 <li>
                   Esperar a que la otra tablet libere el rol, o apagar esa tablet y recargar
                   esta.
@@ -341,7 +355,7 @@ function OperatorRole() {
         />
       </div>
 
-      <p className="mt-3 text-[11px] text-ink-300">
+      <p className="mt-4 text-xs text-ink-300">
         El servidor es la autoridad: cada comando lleva un identificador unico generado al tocar
         el boton, de modo que un reintento nunca duplica un gol.
       </p>
@@ -374,15 +388,15 @@ function RoleCard({
       disabled={busy}
       data-testid={`role-${title.includes('1') ? 'clock' : 'events'}`}
       className={cn(
-        'flex min-h-[72px] flex-col items-start justify-center gap-1 rounded-2xl border border-pitch-600 bg-pitch-850 p-4 text-left transition-colors',
+        'flex min-h-[88px] flex-col items-start justify-center gap-1.5 rounded-2xl border border-pitch-600 bg-pitch-850 p-4 text-left transition-colors',
         'hover:border-pitch-500 hover:bg-pitch-800 disabled:opacity-50',
       )}
     >
-      <span className="flex items-center gap-2 text-base font-semibold text-ink-100">
+      <span className="flex items-center gap-2 text-lg font-semibold text-ink-100">
         {icon}
         {title}
       </span>
-      <span className="text-xs text-ink-300">{subtitle}</span>
+      <span className="text-sm text-ink-300">{subtitle}</span>
     </button>
   );
 }

@@ -6,7 +6,8 @@ import { cn } from '@/shared/utils/cn';
  * Semaforo de sincronizacion.
  *
  * Siempre visible en la consola: el operador tiene que saber en todo
- * momento si lo que ve esta en el servidor o solo en su dispositivo.
+ * momento si lo que ve esta en el servidor o solo en su dispositivo. El
+ * estado se lee por la palabra, no solo por el color.
  */
 export function SyncBadge() {
   const netStatus = useMesaStore((s) => s.netStatus);
@@ -18,20 +19,20 @@ export function SyncBadge() {
 
   if (netStatus === 'OFFLINE' || (!navigator.onLine && netStatus !== 'SYNCING')) {
     tone = 'offline';
-    label = 'OFFLINE (GUARDADO LOCAL)';
+    label = 'Offline (guardado local)';
   } else if (netStatus === 'SYNCING' || pending > 0) {
     tone = 'syncing';
-    label = `SINCRONIZANDO (${pending} PENDIENTES)`;
+    label = `Sincronizando (${pending} pendientes)`;
   } else if (wsStatus === 'open') {
     tone = 'online';
-    label = 'EN LINEA (WS ACTIVO)';
+    label = 'En linea (WS activo)';
   } else {
     tone = 'syncing';
-    label = 'CONECTANDO...';
+    label = 'Conectando...';
   }
 
   const styles = {
-    online: 'border-pitch-500/50 bg-pitch-500/10 text-pitch-300',
+    online: 'border-pitch-600 bg-pitch-800 text-pitch-300',
     offline: 'border-amber-500/50 bg-amber-500/10 text-amber-200',
     syncing: 'border-sky-500/50 bg-sky-500/10 text-sky-200',
   } as const;
@@ -42,11 +43,11 @@ export function SyncBadge() {
     <span
       data-testid="sync-badge"
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold tracking-wide',
+        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium',
         styles[tone],
       )}
     >
-      <Icon className={cn('h-3.5 w-3.5', tone === 'syncing' && 'animate-spin')} />
+      <Icon className={cn('h-3.5 w-3.5 shrink-0', tone === 'syncing' && 'animate-spin')} />
       {label}
     </span>
   );
@@ -86,8 +87,8 @@ export function PresenceBadge() {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium',
-        state === 'connected' && 'border-pitch-500/40 bg-pitch-500/10 text-pitch-300',
+        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium',
+        state === 'connected' && 'border-pitch-600 bg-pitch-800 text-pitch-300',
         state === 'busy' && 'border-amber-500/40 bg-amber-500/10 text-amber-200',
         state === 'unknown' && 'border-pitch-600 bg-pitch-800 text-ink-200',
       )}
@@ -97,7 +98,7 @@ export function PresenceBadge() {
           : 'Socket de mesa desconectado: se opera en local'
       }
     >
-      <Users className="h-3.5 w-3.5" />
+      <Users className="h-3.5 w-3.5 shrink-0" />
       {text}
     </span>
   );

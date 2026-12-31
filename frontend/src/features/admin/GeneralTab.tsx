@@ -10,6 +10,10 @@ import { fromDateTimeLocal, tiebreakerLabel, toDateTimeLocal } from '@/shared/ut
 
 const TIEBREAKERS: Tiebreaker[] = ['GOAL_DIFF', 'GOALS_FOR', 'HEAD_TO_HEAD', 'FAIR_PLAY'];
 
+/** Estilo unico de los campos del panel: el mismo borde y la misma altura. */
+export const inputClass =
+  'h-11 w-full rounded-xl border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 transition-colors focus:border-pitch-500';
+
 /**
  * Configuracion general del torneo: equipos, reglas de futsal,
  * disciplina y orden de desempates.
@@ -66,128 +70,130 @@ export function GeneralTab({ tournament }: { tournament: Tournament }) {
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card>
-        <CardHeader title="Torneo" subtitle="Identidad y plazas" />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Nombre">
-            <input
-              value={form.name}
-              onChange={(e) => set('name', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-          <Field label="Slug">
-            <input
-              value={form.slug}
-              onChange={(e) => set('slug', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-          <Field label="Estado">
-            <select
-              value={form.status}
-              onChange={(e) => set('status', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            >
-              <option value="DRAFT">Borrador</option>
-              <option value="OPEN">Inscripciones abiertas</option>
-              <option value="IN_PROGRESS">En curso</option>
-              <option value="FINISHED">Finalizado</option>
-            </select>
-          </Field>
-          <Field label="Cierre de inscripciones">
-            <input
-              type="datetime-local"
-              value={form.deadline}
-              onChange={(e) => set('deadline', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-          <Field label="Equipos maximos">
-            <input
-              type="number"
-              value={form.maxTeams}
-              onChange={(e) => set('maxTeams', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-          <Field label="Jugadores minimos">
-            <input
-              type="number"
-              value={form.minPlayers}
-              onChange={(e) => set('minPlayers', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-          <Field label="Jugadores maximos">
-            <input
-              type="number"
-              value={form.maxPlayers}
-              onChange={(e) => set('maxPlayers', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-        </div>
-      </Card>
+    <div className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader title="Torneo" subtitle="Identidad y plazas" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Nombre">
+              <input
+                value={form.name}
+                onChange={(e) => set('name', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Slug">
+              <input
+                value={form.slug}
+                onChange={(e) => set('slug', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Estado">
+              <select
+                value={form.status}
+                onChange={(e) => set('status', e.target.value)}
+                className={inputClass}
+              >
+                <option value="DRAFT">Borrador</option>
+                <option value="OPEN">Inscripciones abiertas</option>
+                <option value="IN_PROGRESS">En curso</option>
+                <option value="FINISHED">Finalizado</option>
+              </select>
+            </Field>
+            <Field label="Cierre de inscripciones">
+              <input
+                type="datetime-local"
+                value={form.deadline}
+                onChange={(e) => set('deadline', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Equipos maximos">
+              <input
+                type="number"
+                value={form.maxTeams}
+                onChange={(e) => set('maxTeams', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Jugadores minimos">
+              <input
+                type="number"
+                value={form.minPlayers}
+                onChange={(e) => set('minPlayers', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Jugadores maximos">
+              <input
+                type="number"
+                value={form.maxPlayers}
+                onChange={(e) => set('maxPlayers', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader title="Reglas de futsal" subtitle="Reloj, tiempos y faltas" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Minutos por tiempo">
+              <input
+                type="number"
+                value={form.halfDurationMinutes}
+                onChange={(e) => set('halfDurationMinutes', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Tipo de reloj">
+              <select
+                value={form.clockType}
+                onChange={(e) => set('clockType', e.target.value)}
+                className={inputClass}
+              >
+                <option value="RUNNING">Cronometrado</option>
+                <option value="STOPPAGE">Con paradas</option>
+              </select>
+            </Field>
+            <Field label="Timeouts por tiempo">
+              <input
+                type="number"
+                value={form.timeoutsPerHalf}
+                onChange={(e) => set('timeoutsPerHalf', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Limite de faltas acumuladas">
+              <input
+                type="number"
+                value={form.accumulatedFoulsLimit}
+                onChange={(e) => set('accumulatedFoulsLimit', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Suspendidos por tarjetas amarillas">
+              <input
+                type="number"
+                value={form.yellowCardsSuspension}
+                onChange={(e) => set('yellowCardsSuspension', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Minutos de castigo por roja">
+              <input
+                type="number"
+                value={form.redCardPenaltyMinutes}
+                onChange={(e) => set('redCardPenaltyMinutes', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+          </div>
+        </Card>
+      </div>
 
       <Card>
-        <CardHeader title="Reglas de futsal" subtitle="Reloj, tiempos y faltas" />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Minutos por tiempo">
-            <input
-              type="number"
-              value={form.halfDurationMinutes}
-              onChange={(e) => set('halfDurationMinutes', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-          <Field label="Tipo de reloj">
-            <select
-              value={form.clockType}
-              onChange={(e) => set('clockType', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            >
-              <option value="RUNNING">Cronometrado</option>
-              <option value="STOPPAGE">Con paradas</option>
-            </select>
-          </Field>
-          <Field label="Timeouts por tiempo">
-            <input
-              type="number"
-              value={form.timeoutsPerHalf}
-              onChange={(e) => set('timeoutsPerHalf', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-          <Field label="Limite de faltas acumuladas">
-            <input
-              type="number"
-              value={form.accumulatedFoulsLimit}
-              onChange={(e) => set('accumulatedFoulsLimit', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-          <Field label="Suspendidos por tarjetas amarillas">
-            <input
-              type="number"
-              value={form.yellowCardsSuspension}
-              onChange={(e) => set('yellowCardsSuspension', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-          <Field label="Minutos de castigo por roja">
-            <input
-              type="number"
-              value={form.redCardPenaltyMinutes}
-              onChange={(e) => set('redCardPenaltyMinutes', e.target.value)}
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 focus:border-pitch-500 focus:outline-none"
-            />
-          </Field>
-        </div>
-      </Card>
-
-      <Card className="lg:col-span-2">
         <CardHeader
           title="Criterios de desempate"
           subtitle="El orden importa: se aplican de arriba abajo"
@@ -196,16 +202,16 @@ export function GeneralTab({ tournament }: { tournament: Tournament }) {
           {form.tiebreakers.map((t, i) => (
             <li
               key={t}
-              className="flex items-center gap-3 rounded-lg border border-pitch-700 bg-pitch-950 px-3 py-2"
+              className="flex items-center gap-3 rounded-xl bg-pitch-850 px-3 py-2.5"
             >
-              <span className="tabular w-5 text-xs text-ink-300">{i + 1}</span>
+              <span className="tabular w-5 text-sm text-ink-300">{i + 1}</span>
               <span className="flex-1 text-sm text-ink-100">{tiebreakerLabel(t)}</span>
               <button
                 type="button"
                 onClick={() => move(i, -1)}
                 disabled={i === 0}
-                className="rounded-lg p-1.5 text-ink-300 hover:bg-pitch-800 disabled:opacity-30"
-                aria-label="Subir"
+                className="rounded-lg p-2 text-ink-300 transition-colors hover:bg-pitch-800 hover:text-ink-100 disabled:opacity-30"
+                aria-label={`Subir ${tiebreakerLabel(t)}`}
               >
                 <ArrowUp className="h-4 w-4" />
               </button>
@@ -213,20 +219,20 @@ export function GeneralTab({ tournament }: { tournament: Tournament }) {
                 type="button"
                 onClick={() => move(i, 1)}
                 disabled={i === form.tiebreakers.length - 1}
-                className="rounded-lg p-1.5 text-ink-300 hover:bg-pitch-800 disabled:opacity-30"
-                aria-label="Bajar"
+                className="rounded-lg p-2 text-ink-300 transition-colors hover:bg-pitch-800 hover:text-ink-100 disabled:opacity-30"
+                aria-label={`Bajar ${tiebreakerLabel(t)}`}
               >
                 <ArrowDown className="h-4 w-4" />
               </button>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[11px] text-ink-300">
+        <p className="mt-3 text-xs text-ink-300">
           Criterios disponibles: {TIEBREAKERS.map((t) => tiebreakerLabel(t)).join(', ')}.
         </p>
       </Card>
 
-      <div className="lg:col-span-2">
+      <div className="flex justify-end border-t border-pitch-700 pt-4">
         <Button variant="primary" size="lg" onClick={() => save.mutate()} disabled={save.isPending}>
           <Save className="h-4 w-4" /> {save.isPending ? 'Guardando...' : 'Guardar configuracion'}
         </Button>
@@ -274,7 +280,7 @@ function toForm(t: Tournament): FormState {
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-medium text-ink-300">{label}</span>
+      <span className="mb-1.5 block text-sm text-ink-200">{label}</span>
       {children}
     </label>
   );

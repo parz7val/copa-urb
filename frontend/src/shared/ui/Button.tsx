@@ -3,6 +3,7 @@ import { cn } from '@/shared/utils/cn';
 
 export type ButtonVariant =
   | 'primary'
+  | 'accent'
   | 'secondary'
   | 'ghost'
   | 'danger'
@@ -13,7 +14,10 @@ export type ButtonVariant =
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 
 const VARIANTS: Record<ButtonVariant, string> = {
+  // Marca: verde salvia con tinta de la propia superficie.
   primary: 'bg-pitch-500 text-pitch-950 hover:bg-pitch-400 active:brightness-95',
+  // Acento hype: la accion mas importante de la pantalla. Una sola vez.
+  accent: 'bg-hype-400 text-hype-950 hover:bg-hype-500 active:brightness-95',
   secondary: 'bg-pitch-800 text-ink-100 hover:bg-pitch-700 border border-pitch-600',
   ghost: 'bg-transparent text-ink-200 hover:bg-pitch-800 hover:text-ink-100',
   danger: 'bg-rose-600 text-white hover:bg-rose-500',

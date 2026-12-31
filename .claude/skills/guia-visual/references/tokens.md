@@ -3,7 +3,7 @@
 ## 1. Regla de oro
 
 **`frontend/src/index.css` es el unico fichero donde vive la paleta.** El codigo usa
-tokens (`pitch-*`, `ink-*`), nunca valores literales. Cambiar los colores de la aplicacion
+tokens (`pitch-*`, `ink-*`, `hype-*`, `id-*`), nunca valores literales. Cambiar los colores de la aplicacion
 consiste en editar el bloque `@theme` de ese fichero y nada mas.
 
 Por eso el codigo nunca debe contener un hex. Un hex en un componente es un color que se
@@ -20,8 +20,8 @@ Tailwind v4 es *config-first*: no hay `tailwind.config.js`. Todo se declara en
 @theme {
   /* --- Marca: los cuatro colores de la paleta Coolors --- */
   --color-pitch-600: #36393b;  /* gris pizarra  · borde estandar */
-  --color-pitch-500: #62a87c;  /* verde salvia  · relleno primario */
-  --color-pitch-400: #7ee081;  /* verde vivo    · acento / en vivo */
+  --color-pitch-500: #62a87c;  /* verde salvia  · relleno de marca */
+  --color-pitch-400: #7ee081;  /* verde vivo    · acento de marca */
   --color-pitch-300: #a6e5a8;  /* verde claro  · texto de acento */
 
   /* --- Superficies: casi negro con matiz verde, para luz nocturna --- */
@@ -37,7 +37,21 @@ Tailwind v4 es *config-first*: no hay `tailwind.config.js`. Todo se declara en
   --color-ink-300: #857f91;  /* terciario / muted */
   --color-ink-400: #635d70;  /* deshabilitado / decorativo */
 
-  --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, monospace;
+  /* --- Acento hype (Onefootball): el acento, usado con tiento --- */
+  --color-hype-400: #e1ff57;  /* en vivo, foco, la accion clave */
+  --color-hype-500: #c9e63c;  /* hover del acento */
+  --color-hype-950: #0a0f04;  /* tinta sobre hype-400 */
+
+  /* --- Identidad: paleta hype secundaria de Onefootball --- */
+  --color-id-pink: #ff10b8;      --color-id-pink-ink: #ff7ad9;
+  --color-id-orange: #ff7800;    --color-id-orange-ink: #ffa45c;
+  --color-id-blue: #2d3ef1;      --color-id-blue-ink: #97a2ff;
+  --color-id-purple: #9600ff;    --color-id-purple-ink: #cf8bff;
+
+  /* --- Tipografia --- */
+  --font-display: 'Barlow Condensed', 'Familjen Grotesk', system-ui, sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, monospace;
 }
 ```
 
@@ -50,6 +64,8 @@ Tailwind v4 es *config-first*: no hay `tailwind.config.js`. Todo se declara en
 | `pitch-400` | — | `#7ee081` | Nuevo. Sustituye a `emerald-400`. |
 | `pitch-300` | — | `#a6e5a8` | Nuevo. Sustituye a `emerald-300` / `emerald-200`. |
 | `ink-100..400` | — | `#e5e1ee` … | Nuevo. Sustituyen a `slate-100/200/300/400/500/600/50`. |
+| `hype-400/500/950` | — | `#e1ff57` … | Nuevo (2026-12-31). El acento de Onefootball: en vivo, foco y una sola accion por pantalla. |
+| `id-pink/orange/blue/purple` | — | `#ff10b8` … | Nuevo (2026-12-31). Color de identidad de un equipo, al estilo del color de camiseta de Onefootball. |
 
 `pitch-950/900/850/800/700` conservan su valor: ya eran coherentes con el tono del producto.
 

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, Link2, Plus, Ticket } from 'lucide-react';
+import { Copy, Link2, Plus } from 'lucide-react';
 import { generateInvitation, listInvitations } from '@/shared/api/admin';
 import type { Tournament } from '@/shared/api/types';
 import { Button } from '@/shared/ui/Button';
 import { Badge, Card, CardHeader, EmptyState, Spinner } from '@/shared/ui/Primitives';
 import { useToasts } from '@/shared/ui/Toast';
 import { formatDateTime } from '@/shared/utils/format';
-import { Field } from '@/features/admin/GeneralTab';
+import { Field, inputClass } from '@/features/admin/GeneralTab';
 
 /**
  * Invitaciones por urbanizacion.
@@ -61,17 +61,16 @@ export function InvitationsTab({ tournament }: { tournament: Tournament }) {
       <CardHeader
         title="Invitaciones"
         subtitle="Un token por urbanizacion para que el capitan registre su equipo"
-        action={<Ticket className="h-4 w-4 text-ink-300" />}
       />
 
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
           <Field label="Urbanizacion">
             <input
               value={urbanization}
               onChange={(e) => setUrbanization(e.target.value)}
               placeholder="Bosque Norte"
-              className="h-10 w-full rounded-lg border border-pitch-600 bg-pitch-950 px-3 text-sm text-ink-100 placeholder:text-ink-300 focus:border-pitch-500 focus:outline-none"
+              className={`${inputClass} placeholder:text-ink-300`}
             />
           </Field>
         </div>
@@ -96,40 +95,62 @@ export function InvitationsTab({ tournament }: { tournament: Tournament }) {
             <li key={inv.id} className="flex flex-wrap items-center gap-3 py-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-ink-100">{inv.urbanization}</p>
-                <p className="truncate font-mono text-xs text-ink-300">{inv.token}</p>
-                <p className="text-[11px] text-ink-300">
+                <p className="mt-0.5 truncate font-mono text-xs text-ink-300">{inv.token}</p>
+                <p className="mt-0.5 text-xs text-ink-300">
                   Creada {formatDateTime(inv.createdAtUtc)}
                   {inv.redeemedAtUtc ? ` · canjeada ${formatDateTime(inv.redeemedAtUtc)}` : ''}
                 </p>
               </div>
 
-              <Badge
-                tone={
-                  inv.status === 'AVAILABLE' ? 'brand' : inv.status === 'REDEEMED' ? 'sky' : 'rose'
-                }
-              >
-                {inv.status}
-              </Badge>
+              <Badge tone={statusTone(inv.status)}>{statusLabel(inv.status)}</Badge>
 
               <Button size="sm" variant="secondary" onClick={() => void copyLink(inv.token)}>
                 <Link2 className="h-3.5 w-3.5" /> Enlace
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
+              <button
+                type="button"
                 onClick={() =>
                   void navigator.clipboard?.writeText(
                     `${window.location.origin}/${tournament.slug}/capitan?invite=${inv.token}`,
                   )
                 }
+                className="rounded-lg p-2 text-ink-300 transition-colors hover:bg-pitch-800 hover:text-ink-100"
                 title="Copiar enlace"
+                aria-label={`Copiar enlace de ${inv.urbanization}`}
               >
-                <Copy className="h-3.5 w-3.5" />
-              </Button>
+                <Copy className="h-4 w-4" />
+              </button>
             </li>
           ))}
         </ul>
       )}
     </Card>
   );
+}
+
+/** Estado de la invitacion, en palabras. */
+function statusLabel(status: string): string {
+  switch (status) {
+    case 'AVAILABLE':
+      return 'Disponible';
+    case 'REDEEMED':
+      return 'Canjeada';
+    case 'REVOKED':
+      return 'Revocada';
+    default:
+      return status;
+  }
+}
+
+function statusTone(status: string): 'brand' | 'sky' | 'rose' | 'neutral' {
+  switch (status) {
+    case 'AVAILABLE':
+      return 'brand';
+    case 'REDEEMED':
+      return 'sky';
+    case 'REVOKED':
+      return 'rose';
+    default:
+      return 'neutral';
+  }
 }
